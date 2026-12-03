@@ -232,6 +232,9 @@ svg.sim .thin { fill: none; stroke: var(--tile-bg); stroke-width: max(0px, calc(
   -webkit-mask: var(--lk) no-repeat; mask: var(--lk) no-repeat;
   -webkit-mask-size: calc(var(--size) * var(--lk-cols)) auto; mask-size: calc(var(--size) * var(--lk-cols)) auto;
   -webkit-mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); }
+.sharp-preview { filter: var(--sharp-filter, none); }
+.tile .sharp-preview { width: var(--size); height: var(--size); margin-block: auto; flex: none; }
+.stage .sharp-preview { position: absolute; inset: 0; }
 /* Guests see the low-resolution free silhouette. The lock stays sharp at small sizes. */
 .tile .locked-art { width: var(--size); height: var(--size); margin-block: auto; flex: none; filter: blur(2px); opacity: .56; }
 .stage .locked-art { position: absolute; width: 76%; height: 76%; inset: 12%; filter: blur(7px); opacity: .48; }
@@ -445,6 +448,12 @@ __BANNER__
 <main class="wrap">
   <div>
     <p class="pro-selection" id="pro-selection" hidden><span></span> <a href="pricing#pro">Get Pro</a></p>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+      <filter id="sharp-weight" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation=".023"/>
+        <feComponentTransfer><feFuncA id="sharp-alpha" type="linear" slope="4" intercept="-1.5"/></feComponentTransfer>
+      </filter>
+    </defs></svg>
     <div id="sections"></div>
     <div class="empty" id="empty" hidden>
       <h3>No icons match “<span id="empty-q"></span>”</h3>
@@ -521,7 +530,23 @@ __FOOTER__
   const samples = new Set(window.MEYA.samples);
   const sample = (icon) => samples.has(icon.c + "/" + icon.n);
   const available = (icon, st) => !!icon.v[st.id];
-  const obscured = (icon, st) => st.locked && !proOn() && !sample(icon);
+  const privateSprites = new Map();
+  const obscured = (icon, st) => st.locked && !sample(icon) && (!proOn() || !privateSprites.get(st.id)?.ready);
+  function checkPrivateSprite(st) {
+    if (!st.locked || !proOn() || privateSprites.has(st.id)) return;
+    const image = new Image();
+    const entry = { ready: false, image };
+    privateSprites.set(st.id, entry);
+    image.onload = () => {
+      if (privateSprites.get(st.id) !== entry) return;
+      entry.ready = true;
+      if (state.style === st.id && proOn()) refreshLibrary();
+    };
+    image.onerror = () => {
+      if (privateSprites.get(st.id) === entry) privateSprites.delete(st.id);
+    };
+    image.src = previewUrl(st.id, "sprite");
+  }
   const countIn = (cat, st) => cat.counts[st.id];
 
   // A guest's locked thumbnail is a 12 px raster of the free Outline drawing.
@@ -568,6 +593,7 @@ __FOOTER__
   const simBig = (b) => { const l = linesOf(b); return `<svg class="sim-big" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="sim-mask" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28">${l.replace(/<path /g, '<path class="grow" ')}${l.replace(/<path /g, '<path class="shrink" ')}</mask></defs><g class="glyph">${tintOf(b)}</g><rect class="glyph" x="-2" y="-2" width="28" height="28" fill="currentColor" mask="url(#sim-mask)"/></svg>`; };
   // An animated icon keeps its reduced-motion rule in what is copied; on the page the Pause button governs motion.
   const REDUCE = /@media \(prefers-reduced-motion:reduce\)\{[^{}]*\{animation:none\}\}/g;
+  const weighted = (st, art) => st.id === "sharp" ? `<span class="sharp-preview">${art}</span>` : art;
   const glyph = (icon) => {
     if (!available(icon, styleOf(state.style))) return '<span class="lk" aria-hidden="true"></span>';
     if (obscured(icon, styleOf(state.style))) return blurredCanvas;
@@ -577,7 +603,7 @@ __FOOTER__
     const st = styleOf(state.style), n = +b.slice(1), cols = st.cols;
     const anim = st.animated ? `;--lk-a:url(${previewUrl(st.id, "tile", icon)})` : "";
     const publicSprite = sample(icon) ? `;--lk:url(pro/${st.id}.webp)` : "";
-    return `<span class="lk${st.color ? " lk-c" : ""}${st.animated ? " lk-a" : ""}" style="--x:${n % cols};--y:${Math.floor(n / cols)}${publicSprite}${anim}" aria-hidden="true"></span>`;
+    return weighted(st, `<span class="lk${st.color ? " lk-c" : ""}${st.animated ? " lk-a" : ""}" style="--x:${n % cols};--y:${Math.floor(n / cols)}${publicSprite}${anim}" aria-hidden="true"></span>`);
   };
   const title = (n) => n.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
   const pascal = (n) => n.split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join("") + "Icon";
@@ -774,10 +800,10 @@ __FOOTER__
   // Outline and Duotone ship outlined and the other Pro tabs are previews, so there the slider rests at 1.3 and
   // says where live strokes are.
   function syncStroke(st) {
-    const live = !!st.stroke && (!st.locked || simulates(st) || proOn()), ctl = $("#sw").closest(".control"), el = $("#sw"), v = live ? state.sw : 1.3;
+    const live = !!st.stroke && (!st.locked || simulates(st) || st.id === "sharp" || proOn()), ctl = $("#sw").closest(".control"), el = $("#sw"), v = live ? state.sw : 1.3;
     el.disabled = !live; ctl.classList.toggle("off", !live); $("#sw-pro").hidden = live;
     if (!live) ctl.dataset.tip = "Live strokes come with Pro";
-    else if (st.locked && !simulates(st)) ctl.dataset.tip = "Sets the stroke of the Pro icon you open and copy";
+    else if (st.locked && st.id !== "sharp" && !simulates(st)) ctl.dataset.tip = "Sets the stroke of the Pro icon you open and copy";
     else delete ctl.dataset.tip;
     el.value = v; el.style.setProperty("--p", ((v - el.min) / (el.max - el.min)) * 100 + "%");
     $("#sw-out").textContent = v.toFixed(2);
@@ -823,13 +849,14 @@ __FOOTER__
   });
   function refreshLibrary() {
     const st = styleOf(state.style);
+    checkPrivateSprite(st);
     sectionsEl.style.setProperty("--lk", st.locked ? `url(${previewUrl(st.id, "sprite")})` : "none");
     sectionsEl.style.setProperty("--lk-cols", st.cols || 1);
     for (const t of tiles) {
       const icon = icons[t.dataset.i], blurred = available(icon, st) && obscured(icon, st);
       t.firstElementChild.outerHTML = glyph(icon);
       t.classList.toggle("pro-blurred", !!blurred);
-      t.setAttribute("aria-label", title(icon.n) + (blurred ? ", Pro preview locked" : ""));
+      t.setAttribute("aria-label", title(icon.n) + (blurred ? (proOn() ? ", preview unavailable" : ", Pro preview locked") : ""));
       if (blurred && t.classList.contains("near")) paintBlur(t.firstElementChild, icon);
     }
     countChips();
@@ -849,6 +876,8 @@ __FOOTER__
   $("#sw").addEventListener("input", (e) => {
     state.sw = +e.target.value;
     root.style.setProperty("--sw", state.sw);
+    root.style.setProperty("--sharp-filter", state.sw === 1.3 ? "none" : "url(#sharp-weight)");
+    $("#sharp-alpha").setAttribute("intercept", -1.5 + (state.sw - 1.3) * 1.25);
     $("#sw-out").textContent = state.sw.toFixed(2);
     refreshSheet();
   });
@@ -933,7 +962,7 @@ __FOOTER__
       : simulates(st) && simSrc(icon)
       ? simBig(simSrc(icon))
       : locked
-      ? `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`
+      ? weighted(st, `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`)
       : glyph(icon).replace("<svg ", '<svg class="glyph" '));
     paintBlur($("#p-stage .locked-art"), icon);
     for (const el of sheet.querySelectorAll(".actions, .code-tabs, #p-code")) el.hidden = locked;
@@ -946,7 +975,7 @@ __FOOTER__
     $("#p-file").textContent = loading ? "Loading the Pro icon…" : st.locked ? `Meya Icons Pro · ${st.id}/${icon.c}/${icon.n}.svg` : `icons/${state.style}/${icon.c}/${icon.n}.svg`;
     if (!locked) $("#p-code").textContent = state.fmt === "svg" ? toSvg(icon) : toJsx(icon);
     // live strokes report their width, outlined styles their fixed 1.3 lines; solid and full-color styles nothing
-    $("#p-sw").textContent = st.stroke ? fmtSw(locked && !simulates(st) ? 1.3 : state.sw) + " px" : "1.3 px, outlined";
+    $("#p-sw").textContent = st.stroke ? fmtSw(locked && !simulates(st) && st.id !== "sharp" ? 1.3 : state.sw) + " px" : "1.3 px, outlined";
     $("#p-sw").hidden = $("#p-sw-dt").hidden = !st.stroke && !st.outlined;
     $("#p-color").textContent = st.id === "glass" ? "Monochrome" : st.set || st.color ? "Full color" : "currentColor";
   }
@@ -999,6 +1028,7 @@ __FOOTER__
   // Signing in unlocks the sheet and the stroke slider for Pro styles; signing out puts the previews back.
   if (auth) auth.on(() => {
     if (!proOn()) {
+      privateSprites.clear();
       proBodies.clear(); proFailed.clear();
       $("#p-code").textContent = "";
       $("#p-stage").replaceChildren();

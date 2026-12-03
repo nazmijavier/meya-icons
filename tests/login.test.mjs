@@ -46,7 +46,13 @@ ok((await page.textContent(".acct-open")).trim() === "Account", "nav button now 
 ok(!(await page.isVisible('a.pill-ink[href="pricing"]')), "Upgrade to Pro is hidden for a Pro customer");
 
 // A signed-in sample still shows its public artwork if the private drawing is unavailable.
+const motionSprite = url => url.pathname === "/api/pro" && url.searchParams.get("style") === "animated" && url.searchParams.get("asset") === "sprite";
+await page.route(motionSprite, route => route.fulfill({ status: 503, body: "" }));
 await page.click('#styles [data-style="animated"]');
+const unavailable = page.locator('.tile[aria-label="Angry, preview unavailable"]');
+await unavailable.scrollIntoViewIfNeeded();
+await unavailable.locator("canvas[data-painted]").waitFor();
+ok(await unavailable.locator("canvas").evaluate(c => c.getContext("2d").getImageData(0, 0, 12, 12).data.some((v, i) => i % 4 === 3 && v > 0)), "A failed private sprite shows a visible silhouette after login");
 const globe = page.locator('#pro-samples button[aria-label="Globe"]');
 const mask = await globe.locator(".lk").evaluate(el => ["--lk", "--lk-a"].map(key => el.style.getPropertyValue(key)));
 ok(mask[0].includes("pro/animated.webp") && mask[1].includes("pro/animated/general/globe.tile.webp"), "Signed-in Globe uses the public still and motion previews");
@@ -61,6 +67,29 @@ await page.unroute(globeSvg);
 // 4. open a Pro icon in Sharp and copy it
 await page.click('#styles [data-style="sharp"]');
 ok(await page.locator('.tile[data-i]:visible').count() === await page.evaluate(() => window.MEYA.styles.find(s => s.id === "sharp").count), "Pro customers can browse the full Sharp catalog");
+const bookmark = page.locator('#pro-samples button[aria-label="Bookmark"] .sharp-preview');
+await page.evaluate(() => {
+  const img = new Image();
+  img.src = "pro/sharp.webp";
+  return img.decode();
+});
+const inkCounts = [];
+for (const width of ["0.75", "1.3", "2.25"]) {
+  await page.locator("#sw").fill(width);
+  const screenshot = await bookmark.screenshot();
+  inkCounts.push(await page.evaluate(async src => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, image.width, image.height).data;
+    return pixels.filter((v, i) => i % 4 === 0 && v < 150).length;
+  }, "data:image/png;base64," + screenshot.toString("base64")));
+}
+ok(inkCounts[0] > 0 && inkCounts[0] < inkCounts[1] && inkCounts[1] < inkCounts[2], "Sharp grid changes visible stroke weight: " + inkCounts.join(", "));
+await page.locator("#sw").fill("1.3");
 for (const asset of ["sprite", "detail"]) {
   const response = await page.request.get(`http://localhost:4100/api/pro?style=sharp&asset=${asset}${asset === "detail" ? "&icon=general/angry" : ""}`);
   ok(response.status() === 200 && response.headers()["content-type"] === "image/webp" && response.headers()["cache-control"].includes("no-store"), `Pro ${asset} is a private image`);
