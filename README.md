@@ -5,10 +5,10 @@
 
 # Meya Icons
 
-Meya Icons is a free, open-source set of <!--count-->3072<!--/count--> icons drawn by [Meya Lab](https://meyalab.com), in <!--stylenames-->**Outline** and **Duotone**<!--/stylenames--> styles. Every icon sits on a 24 × 24 grid and uses `currentColor`, so it picks up the text color around it. Icons are drawn with a 1.3 px stroke with round caps and joins, and ship with that stroke outlined into shapes, so they look the same in every app and at every size.
+Meya Icons is a free, open-source set of <!--count-->3080<!--/count--> icons drawn by [Meya Lab](https://meyalab.com), in <!--stylenames-->**Outline** and **Duotone**<!--/stylenames--> styles. Every icon sits on a 24 × 24 grid and uses `currentColor`, so it picks up the text color around it. Icons are drawn with a 1.3 px stroke with round caps and joins, and ship with that stroke outlined into shapes, so they look the same in every app and at every size.
 
 [![npm](https://img.shields.io/npm/v/meya-icons?style=flat-square&color=1BA4FF&label=npm)](https://www.npmjs.com/package/meya-icons)
-[![Icons](https://img.shields.io/badge/icons-3072-121212?style=flat-square)](#categories)
+[![Icons](https://img.shields.io/badge/icons-3080-121212?style=flat-square)](#categories)
 [![Version](https://img.shields.io/badge/version-2.0-1BA4FF?style=flat-square)](https://github.com/nazmijavier/meya-icons/releases)
 [![License](https://img.shields.io/badge/license-MIT-737373?style=flat-square)](./LICENSE)
 
@@ -31,14 +31,14 @@ Meya Icons is a free, open-source set of <!--count-->3072<!--/count--> icons dra
 <!--styles-->
 | Style | Icons | Look |
 | --- | ---: | --- |
-| [Outline](./icons/outline) | 1388 | 1.3 px lines, outlined into shapes |
+| [Outline](./icons/outline) | 1396 | 1.3 px lines, outlined into shapes |
 | [Duotone](./icons/duotone) | 1386 | The same lines, plus a 30% tint fill for depth |
-| [Stroke](https://icons.meyalab.com/#stroke) `PRO` | 1388 | Live 1.3 px strokes you can make thinner or bolder |
+| [Stroke](https://icons.meyalab.com/#stroke) `PRO` | 1396 | Live 1.3 px strokes you can make thinner or bolder |
 | [Stroke Duotone](https://icons.meyalab.com/#stroke-duotone) `PRO` | 1386 | Live strokes with a 30% tint fill, thinner or bolder |
 | [Sharp](https://icons.meyalab.com/#sharp) `PRO` | 1388 | Strokes with square caps and mitered corners |
 | [Filled](https://icons.meyalab.com/#filled) `PRO` | 1388 | Solid shapes for active and selected states |
 | [Glass](https://icons.meyalab.com/#glass) `PRO` | 1388 | Monochrome glass with silver highlights and graphite shadows |
-| [Animated](https://icons.meyalab.com/#animated) `PRO` | 1388 | Icons that move, each with its own motion, as animated SVG |
+| [Animated](https://icons.meyalab.com/#animated) `PRO` | 1396 | Icons that move, each with its own motion, as animated SVG |
 | Pixel `PRO` | Coming soon | Solid cells on a 12 × 12 grid, made with the Pixel Lab |
 | 3D `PRO` | Coming soon | Rendered 3D icons with depth and soft light |
 | [Cursors](./icons/outline/cursors) | 43 | Full-color cursors: arrows, hands, text, resize and more |
@@ -117,7 +117,7 @@ Drag any SVG from [`icons/`](./icons) onto the canvas. Each icon comes in as one
 | Editor | [49](icons/outline/editor) | [49](icons/duotone/editor) |
 | Layout | [96](icons/outline/layout) | [96](icons/duotone/layout) |
 | Images | [72](icons/outline/images) | [72](icons/duotone/images) |
-| Media & Devices | [89](icons/outline/media-devices) | [89](icons/duotone/media-devices) |
+| Media & Devices | [97](icons/outline/media-devices) | [89](icons/duotone/media-devices) |
 | Charts | [33](icons/outline/charts) | [33](icons/duotone/charts) |
 | Development | [50](icons/outline/development) | [50](icons/duotone/development) |
 | Security | [30](icons/outline/security) | [30](icons/duotone/security) |
