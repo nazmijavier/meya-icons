@@ -157,7 +157,7 @@ Drag any SVG from [`icons/`](./icons) onto the canvas. Each icon comes in as one
    node scripts/build.mjs
    ```
 
-The public catalog displays twelve raster samples per released Pro style. The full preview sheets, animations and SVG downloads live in the private sibling repository. The website and Figma plugin retrieve them through the authenticated Pro API. To refresh previews from the private artwork:
+The public catalog displays 30 raster samples per released Pro style. The full preview sheets, animations and SVG downloads live in the private sibling repository. The website and Figma plugin retrieve them through the authenticated Pro API. To refresh previews from the private artwork:
 
 ```bash
 node scripts/pro-previews.mjs   # needs Playwright: npm i -D playwright && npx playwright install chromium

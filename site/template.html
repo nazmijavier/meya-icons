@@ -538,7 +538,7 @@ __FOOTER__
     canvas.dataset.painted = "true";
   }
   function previewUrl(style, asset, icon) {
-    if (proOn()) return `/api/pro?style=${style}&asset=${asset}${icon ? "&icon=" + icon.c + "/" + icon.n : ""}`;
+    if (proOn() && !(icon && sample(icon))) return `/api/pro?style=${style}&asset=${asset}${icon ? "&icon=" + icon.c + "/" + icon.n : ""}`;
     if (asset === "sprite") return `pro/${style}.webp`;
     return `pro/${style}/${icon.c}/${icon.n}${asset === "tile" ? ".tile" : ""}.webp`;
   }
@@ -576,7 +576,8 @@ __FOOTER__
     if (b[0] !== "@") return inner({ b: b.replace(REDUCE, "") });
     const st = styleOf(state.style), n = +b.slice(1), cols = st.cols;
     const anim = st.animated ? `;--lk-a:url(${previewUrl(st.id, "tile", icon)})` : "";
-    return `<span class="lk${st.color ? " lk-c" : ""}${st.animated ? " lk-a" : ""}" style="--x:${n % cols};--y:${Math.floor(n / cols)}${anim}" aria-hidden="true"></span>`;
+    const publicSprite = sample(icon) ? `;--lk:url(pro/${st.id}.webp)` : "";
+    return `<span class="lk${st.color ? " lk-c" : ""}${st.animated ? " lk-a" : ""}" style="--x:${n % cols};--y:${Math.floor(n / cols)}${publicSprite}${anim}" aria-hidden="true"></span>`;
   };
   const title = (n) => n.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
   const pascal = (n) => n.split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join("") + "Icon";
@@ -810,13 +811,13 @@ __FOOTER__
     const st = styleOf(state.style);
     sectionsEl.style.setProperty("--lk", st.locked ? `url(${previewUrl(st.id, "sprite")})` : "none");
     sectionsEl.style.setProperty("--lk-cols", st.cols || 1);
-    const guestPro = st.locked && !proOn();
-    if (samplesFirst !== !!guestPro) {
+    const prioritizeSamples = !!st.locked;
+    if (samplesFirst !== prioritizeSamples) {
       for (const [grid, original] of gridOrder) {
         const clear = node => node.hasAttribute("data-i") && sample(icons[node.dataset.i]);
-        grid.append(...(guestPro ? [...original.filter(clear), ...original.filter(n => !clear(n))] : original));
+        grid.append(...(prioritizeSamples ? [...original.filter(clear), ...original.filter(n => !clear(n))] : original));
       }
-      samplesFirst = !!guestPro;
+      samplesFirst = prioritizeSamples;
     }
     for (const t of tiles) {
       const icon = icons[t.dataset.i], blurred = available(icon, st) && obscured(icon, st);

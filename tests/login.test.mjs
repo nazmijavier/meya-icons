@@ -45,6 +45,19 @@ await page.click('#acct [data-act="close"]');
 ok((await page.textContent(".acct-open")).trim() === "Account", "nav button now says Account");
 ok(!(await page.isVisible('a.pill-ink[href="pricing"]')), "Upgrade to Pro is hidden for a Pro customer");
 
+// A signed-in sample still shows its public artwork if the private drawing is unavailable.
+await page.click('#styles [data-style="animated"]');
+const globe = page.locator('.section[data-cat="general"] button[aria-label="Globe"]');
+const mask = await globe.locator(".lk").evaluate(el => ["--lk", "--lk-a"].map(key => el.style.getPropertyValue(key)));
+ok(mask[0].includes("pro/animated.webp") && mask[1].includes("pro/animated/general/globe.tile.webp"), "Signed-in Globe uses the public still and motion previews");
+const globeSvg = url => url.pathname === "/api/pro" && url.searchParams.get("style") === "animated" && url.searchParams.get("icon") === "general/globe" && !url.searchParams.has("asset");
+await page.route(globeSvg, route => route.fulfill({ status: 503, body: "" }));
+await globe.click();
+await page.waitForSelector("#p-lock:not([hidden])");
+ok((await page.locator("#p-stage .lk-big").getAttribute("style")).includes("pro/animated/general/globe.webp") && !await page.isVisible("#copy-svg"), "The sample detail stays visible when its private SVG cannot load");
+await page.click("#p-close");
+await page.unroute(globeSvg);
+
 // 4. open a Pro icon in Sharp and copy it
 await page.click('#styles [data-style="sharp"]');
 ok(await page.locator('.tile[data-i]:visible').count() === await page.evaluate(() => window.MEYA.styles.find(s => s.id === "sharp").count), "Pro customers can browse the full Sharp catalog");
@@ -77,7 +90,7 @@ await page.click(".acct-open");
 await page.click('#acct [data-act="logout"]');
 await page.waitForFunction(() => document.querySelector(".acct-open").textContent.trim() === "Log in");
 await page.click('#styles [data-style="sharp"]');
-ok(await page.locator('.tile[data-i]:visible:not(.pro-blurred)').count() === 12, "Signing out restores the twelve public samples");
+ok(await page.locator('.tile[data-i]:visible:not(.pro-blurred)').count() === 30, "Signing out restores the thirty public samples");
 ok(await page.locator("#p-code").textContent() === "", "Signing out clears the previous customer's vector");
 for (const suffix of ["asset=sprite", "asset=detail&icon=general/angry", "icon=general/angry"]) {
   ok((await page.request.get("http://localhost:4100/api/pro?style=sharp&" + suffix)).status() === 401, "Paid preview and SVG routes require a session");

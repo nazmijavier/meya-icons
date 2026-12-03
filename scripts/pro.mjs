@@ -6,11 +6,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CATEGORIES, COLOR_SETS, HIDDEN } from "./categories.mjs";
 
-// These are the twelve icons shown in the public library and the pricing gallery.
+// Public Library samples. The pricing gallery features the first twelve.
 export const PUBLIC_PREVIEWS = [
   "general/home", "general/search", "general/settings", "general/heart", "general/lock",
   "ai/sparkle", "communication/chat", "communication/send", "charts/bar-chart",
   "files/download", "finance-ecommerce/wallet", "alerts-feedback/notification",
+  "general/bolt", "general/globe", "general/bookmark", "files/folder",
+  "media-devices/microphone", "media-devices/play-circle", "charts/trend-up", "communication/email",
+  "arrows/refresh", "time/hourglass", "maps-travel/compass", "weather/sun", "security/fingerprint",
+  "layout/app-window", "editor/copy", "users/avatar-stack", "development/code", "ai/magic-wand",
 ];
 
 export const PRO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../meya-icons-pro");
