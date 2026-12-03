@@ -340,7 +340,7 @@ const NAME = {
   "search-plus": "zoom in magnify enlarge bigger",
   "search-minus": "zoom out magnify shrink smaller",
   "ellipsis-vertical": "more menu options kebab dots overflow",
-  globe: "world earth internet web language international",
+  globe: "world earth internet web browser website language international",
   pin: "pushpin attach fix keep sticky",
   "thumbs-up": "like approve agree good yes vote",
   "thumbs-down": "dislike disapprove bad no vote",

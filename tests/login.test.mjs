@@ -93,13 +93,16 @@ await page.click(".acct-open");
 await page.click('#acct [data-act="logout"]');
 await page.waitForFunction(() => document.querySelector(".acct-open").textContent.trim() === "Log in");
 await page.click('#styles [data-style="sharp"]');
-ok(await page.locator('.tile[data-i]:visible').count() === 12, "Signing out restores the twelve public samples");
+ok(await page.locator('.tile[data-i]:visible:not(.pro-blurred)').count() === 12, "Signing out restores the twelve public samples");
 ok(await page.locator("#p-code").textContent() === "", "Signing out clears the previous customer's vector");
 for (const suffix of ["asset=sprite", "asset=detail&icon=general/angry", "icon=general/angry"]) {
   ok((await page.request.get("http://localhost:4100/api/pro?style=sharp&" + suffix)).status() === 401, "Paid preview and SVG routes require a session");
 }
 ok((await page.request.get("http://localhost:4100/pro/sharp/general/angry.webp")).status() === 404, "Non-sample previews are absent from static hosting");
-await page.locator('.tile[data-i]:visible').first().click();
+if (await page.locator('#sheet.open').count()) await page.click('#p-close');
+const lockedTile = page.locator('.tile.pro-blurred:visible').first();
+await lockedTile.click();
+ok(await page.locator('#p-stage canvas.locked-art[data-painted]').count() === 1 && !await page.locator('#p-stage .lk-big, #p-stage svg.glyph').count(), "Locked details use only a rasterized free silhouette");
 await page.waitForSelector("#p-lock:not([hidden])", { timeout: 5000 });
 ok(await page.isVisible("#p-lock"), "after logout the Pro sheet is locked again");
 ok(await page.isVisible(".lock-login"), "lock panel offers 'Already have Pro? Log in'");

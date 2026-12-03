@@ -232,6 +232,12 @@ svg.sim .thin { fill: none; stroke: var(--tile-bg); stroke-width: max(0px, calc(
   -webkit-mask: var(--lk) no-repeat; mask: var(--lk) no-repeat;
   -webkit-mask-size: calc(var(--size) * var(--lk-cols)) auto; mask-size: calc(var(--size) * var(--lk-cols)) auto;
   -webkit-mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); }
+/* Guests see the low-resolution free silhouette. The lock stays sharp at small sizes. */
+.tile .locked-art { width: var(--size); height: var(--size); margin-block: auto; flex: none; filter: blur(2px); opacity: .56; }
+.stage .locked-art { position: absolute; width: 76%; height: 76%; inset: 12%; filter: blur(7px); opacity: .48; }
+.pro-blurred { position: relative; }
+.pro-blurred::after { content: ""; position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; background: var(--slate); opacity: .7;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='7' width='10' height='8' rx='2'/%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* Full-color PRO styles show the sprite itself. */
 .tile .lk.lk-c { background: var(--lk) no-repeat; background-size: calc(var(--size) * var(--lk-cols)) auto; background-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); -webkit-mask: none; mask: none; }
 /* Animated (PRO): every tile near the screen plays its small animated preview on its own (the rest wait, so a
@@ -514,9 +520,23 @@ __FOOTER__
   const proOn = () => !!(auth && auth.state.signedIn);
   const samples = new Set(window.MEYA.samples);
   const sample = (icon) => samples.has(icon.c + "/" + icon.n);
-  const available = (icon, st) => !!icon.v[st.id] && (!st.locked || proOn() || sample(icon));
-  const countIn = (cat, st) => st.locked && !proOn()
-    ? icons.filter(ic => ic.c === cat.id && available(ic, st)).length : cat.counts[st.id];
+  const available = (icon, st) => !!icon.v[st.id];
+  const obscured = (icon, st) => st.locked && !proOn() && !sample(icon);
+  const countIn = (cat, st) => cat.counts[st.id];
+
+  // A guest's locked thumbnail is a 12 px raster of the free Outline drawing.
+  // The paid sprite, detail image and animated tile are only requested after sign-in.
+  const blurredCanvas = '<canvas class="locked-art" width="12" height="12" aria-hidden="true"></canvas>';
+  function paintBlur(canvas, icon) {
+    if (!canvas || canvas.dataset.painted) return;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(.5, .5);
+    const outline = icon.v.outline || '<path d="M6 6h12v12H6z"/>';
+    for (const [tag, d] of outline.matchAll(/<path\b[^>]*? d="([^"]+)"[^>]*>/g)) {
+      ctx.fill(new Path2D(d), tag.includes('fill-rule="evenodd"') ? "evenodd" : "nonzero");
+    }
+    canvas.dataset.painted = "true";
+  }
   function previewUrl(style, asset, icon) {
     if (proOn()) return `/api/pro?style=${style}&asset=${asset}${icon ? "&icon=" + icon.c + "/" + icon.n : ""}`;
     if (asset === "sprite") return `pro/${style}.webp`;
@@ -550,6 +570,7 @@ __FOOTER__
   const REDUCE = /@media \(prefers-reduced-motion:reduce\)\{[^{}]*\{animation:none\}\}/g;
   const glyph = (icon) => {
     if (!available(icon, styleOf(state.style))) return '<span class="lk" aria-hidden="true"></span>';
+    if (obscured(icon, styleOf(state.style))) return blurredCanvas;
     if (simulates(styleOf(state.style)) && simSrc(icon)) return sim(simSrc(icon));
     const b = body(icon);
     if (b[0] !== "@") return inner({ b: b.replace(REDUCE, "") });
@@ -656,6 +677,8 @@ __FOOTER__
     </section>`).join("");
   const tiles = [...sectionsEl.querySelectorAll(".tile")];
   placeSponsors();
+  const gridOrder = [...sectionsEl.querySelectorAll(".grid")].map(grid => [grid, [...grid.children]]);
+  let samplesFirst = false;
   const sponTiles = [...sectionsEl.querySelectorAll(".spon-tile")];
   const sections = [...sectionsEl.querySelectorAll(".section")];
 
@@ -770,7 +793,10 @@ __FOOTER__
   });
   // only tiles near the screen play (see .near in the styles)
   if (window.IntersectionObserver) {
-    const near = new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle("near", e.isIntersecting); }, { rootMargin: "300px 0px" });
+    const near = new IntersectionObserver((es) => { for (const e of es) {
+      e.target.classList.toggle("near", e.isIntersecting);
+      if (e.isIntersecting) paintBlur(e.target.querySelector(".locked-art"), icons[e.target.dataset.i]);
+    } }, { rootMargin: "300px 0px" });
     for (const t of tiles) near.observe(t);
   } else for (const t of tiles) t.classList.add("near");
   $("#styles").addEventListener("click", (e) => {
@@ -784,14 +810,28 @@ __FOOTER__
     const st = styleOf(state.style);
     sectionsEl.style.setProperty("--lk", st.locked ? `url(${previewUrl(st.id, "sprite")})` : "none");
     sectionsEl.style.setProperty("--lk-cols", st.cols || 1);
-    for (const t of tiles) t.querySelector("svg, .lk").outerHTML = glyph(icons[t.dataset.i]);
+    const guestPro = st.locked && !proOn();
+    if (samplesFirst !== !!guestPro) {
+      for (const [grid, original] of gridOrder) {
+        const clear = node => node.hasAttribute("data-i") && sample(icons[node.dataset.i]);
+        grid.append(...(guestPro ? [...original.filter(clear), ...original.filter(n => !clear(n))] : original));
+      }
+      samplesFirst = !!guestPro;
+    }
+    for (const t of tiles) {
+      const icon = icons[t.dataset.i], blurred = available(icon, st) && obscured(icon, st);
+      t.firstElementChild.outerHTML = glyph(icon);
+      t.classList.toggle("pro-blurred", !!blurred);
+      t.setAttribute("aria-label", title(icon.n) + (blurred ? ", Pro preview locked" : ""));
+      if (blurred && t.classList.contains("near")) paintBlur(t.firstElementChild, icon);
+    }
     countChips();
     if (state.cat !== "all" && !countIn(categories.find((c) => c.id === state.cat), st)) setCat("all", false); else filter();
     syncStroke(st);
     motionBtn.hidden = !st.animated;
     const selection = $("#pro-selection");
     selection.hidden = !st.locked || proOn();
-    if (!selection.hidden) selection.firstElementChild.textContent = `Preview ${icons.filter(ic => available(ic, st)).length} of ${st.count.toLocaleString("en-US")} ${st.label} icons.`;
+    if (!selection.hidden) selection.firstElementChild.textContent = `Preview ${icons.filter(ic => available(ic, st) && sample(ic)).length} of ${st.count.toLocaleString("en-US")} ${st.label} icons.`;
     if (state.current && !available(state.current, st)) {
       closeSheet();
       state.current = null;
@@ -882,11 +922,13 @@ __FOOTER__
     const failed = locked && proOn() && !loading && Date.now() - (proFailed.get(proKey(icon)) || 0) < 30000;
     $("#p-stage").innerHTML = gridSvg + (real
       ? inner({ b: real.replace(REDUCE, "") }).replace("<svg ", '<svg class="glyph" ')
+      : obscured(icon, st) ? blurredCanvas
       : simulates(st) && simSrc(icon)
       ? simBig(simSrc(icon))
       : locked
       ? `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`
       : glyph(icon).replace("<svg ", '<svg class="glyph" '));
+    paintBlur($("#p-stage .locked-art"), icon);
     for (const el of sheet.querySelectorAll(".actions, .code-tabs, #p-code")) el.hidden = locked;
     $("#p-lock").hidden = !locked || loading;
     $("#p-lock p").innerHTML = failed
