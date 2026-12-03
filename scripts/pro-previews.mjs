@@ -4,8 +4,7 @@
 //   --add  only the icons the previews don't have yet: they go on the end of each sprite and the rest stay as
 //          they are, so a computer without every Pro icon can still add new ones
 // Needs Playwright with Chromium: npm i -D playwright && npx playwright install chromium
-// Writes docs/pro/<style>.webp (one sprite for the grid), docs/pro/<style>/<category>/<name>.webp (large, for the
-// details sheet) and scripts/pro-previews.json, which build.mjs reads.
+// Full images go to ../meya-icons-pro/previews/. Only allowlisted images and sprite cells go to docs/pro/.
 // Animated styles: the sprite holds each icon's still frame, and the large previews are animated WebP that loop
 // one full cycle of the icon's motion (made with ffmpeg; without it they stay still). Each icon also gets a small
 // <name>.tile.webp at the sprite's cell size, which its tile plays on its own.
@@ -17,13 +16,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { drawMark } from "./pro-mark.mjs";
-import { PRO_DIR, previewIcons, sampleSlots } from "./pro.mjs";
+import { PRO_DIR, previewIcons, PUBLIC_PREVIEWS } from "./pro.mjs";
 import { STYLES } from "./styles.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rel = (...p) => path.join(root, ...p);
 // BIG is about the detail sheet's size on screen (332 px): sharp there, but too small to trace back into clean vectors.
 // scripts/guard.mjs refuses larger previews, so change both together.
+const privatePreview = (...p) => path.join(PRO_DIR, "previews", ...p);
 const CELL = 96, COLS = 16, BIG = 320, MOVING = 320;
 
 let chromium;
@@ -53,7 +53,7 @@ async function moving(st, icons) {
       const encode = (out, size) => run("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String((frames * 1000) / period), "-i", path.join(dir, "%03d.png"),
         ...(size ? ["-vf", `scale=${size}:${size}:flags=lanczos`] : []),
         "-c:v", "libwebp_anim", "-lossless", "0", "-q:v", "70", "-compression_level", "6", "-loop", "0", "-pix_fmt", "yuva420p", out]);
-      await Promise.all([encode(rel("docs/pro", st.id, `${i.k}.webp`)), encode(rel("docs/pro", st.id, `${i.k}.tile.webp`), CELL)]);
+      await Promise.all([encode(privatePreview(st.id, `${i.k}.webp`)), encode(privatePreview(st.id, `${i.k}.tile.webp`), CELL)]);
     }
     await pg.close();
   };
@@ -82,13 +82,13 @@ for (const st of STYLES.filter((s) => s.showcase && (!only.length || only.includ
     icons = icons.filter((i) => !known.has(i.k));
     if (!icons.length) { console.log(`${st.label}: no new icons`); continue; }
   }
-  const base = had ? "data:image/webp;base64," + fs.readFileSync(rel("docs/pro", `${st.id}.webp`)).toString("base64") : null;
+  const base = had ? "data:image/webp;base64," + fs.readFileSync(privatePreview(`${st.id}.webp`)).toString("base64") : null;
   // One-color styles render black on transparent: the site only uses the alpha channel, as a mask filled with
   // the icon colour. Full-color styles render as they are and the site shows the image itself.
   // an animated icon's still frame is the icon without its motion
   const still = (svg) => (st.animated ? svg.replace(/<style>[\s\S]*?<\/style>\s*/, "") : svg);
   const sources = icons.map((i) => "data:image/svg+xml;base64," + Buffer.from(st.color ? still(i.svg) : still(i.svg).replace(/currentColor/g, "#000")).toString("base64"));
-  const files = await page.evaluate(async ({ sources, CELL, COLS, BIG, mark, base, offset }) => {
+  const files = await page.evaluate(async ({ sources, CELL, COLS, BIG, mark, base, offset, publicCells }) => {
     // full-color previews are the picture itself, so the large ones carry a watermark (pro-mark.mjs)
     const drawMark = mark && new Function(`return ${mark}`)();
     const load = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
@@ -108,37 +108,39 @@ for (const st of STYLES.filter((s) => s.showcase && (!only.length || only.includ
       if (drawMark) drawMark(cx, BIG);
       big.push(await webp(c));
     }
-    return { sprite: await webp(sprite), big };
-  }, { sources, CELL, COLS, BIG, mark: st.color ? drawMark.toString() : null, base, offset: had ? had.length : 0 });
-  if (!had) fs.rmSync(rel("docs/pro", st.id), { recursive: true, force: true });
-  fs.mkdirSync(rel("docs/pro"), { recursive: true });
-  fs.writeFileSync(rel("docs/pro", `${st.id}.webp`), Buffer.from(files.sprite, "base64"));
+    const samples = document.createElement("canvas");
+    samples.width = sprite.width; samples.height = sprite.height;
+    const ctx = samples.getContext("2d");
+    for (const cell of publicCells) {
+      const x = (cell % COLS) * CELL, y = Math.floor(cell / COLS) * CELL;
+      ctx.drawImage(sprite, x, y, CELL, CELL, x, y, CELL, CELL);
+    }
+    return { sprite: await webp(sprite), publicSprite: await webp(samples), big };
+  }, { sources, CELL, COLS, BIG, mark: st.color ? drawMark.toString() : null, base, publicCells: [...(had || []).map(([k]) => k), ...icons.map(i => i.k)].flatMap((k, i) => PUBLIC_PREVIEWS.includes(k) ? [i] : []), offset: had ? had.length : 0 });
+  if (!had) fs.rmSync(privatePreview(st.id), { recursive: true, force: true });
+  fs.mkdirSync(privatePreview(), { recursive: true });
+  fs.writeFileSync(privatePreview(`${st.id}.webp`), Buffer.from(files.sprite, "base64"));
   icons.forEach((i, k) => {
-    const f = rel("docs/pro", st.id, `${i.k}.webp`);
+    const f = privatePreview(st.id, `${i.k}.webp`);
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, Buffer.from(files.big[k], "base64"));
   });
   if (st.animated) await moving(st, icons);
   manifest[st.id] = { cols: COLS, icons: [...(had || []), ...icons.map((i) => [i.k, i.h])] };
+  const publicDir = rel("docs/pro", st.id);
+  fs.rmSync(publicDir, { recursive: true, force: true });
+  for (const [key] of manifest[st.id].icons.filter(([key]) => PUBLIC_PREVIEWS.includes(key))) {
+    for (const ext of st.animated ? [".tile.webp", ".webp"] : [".webp"]) {
+      const dest = path.join(publicDir, key + ext);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(privatePreview(st.id, key + ext), dest);
+    }
+  }
+  fs.writeFileSync(rel("docs/pro", st.id + ".webp"), Buffer.from(files.publicSprite, "base64"));
   console.log(`${st.label}: ${icons.length} ${had ? "new " : ""}previews → docs/pro/${st.id}.webp and docs/pro/${st.id}/`);
 }
 await browser.close();
 fs.writeFileSync(manifestPath, JSON.stringify(manifest) + "\n");
-
-// The pricing page's few Pro samples (sampleSlots in pro.mjs), so build.mjs never reads ../meya-icons-pro. Only the
-// styles rendered in this run are refreshed (none with --add); a sample whose source is missing here keeps its
-// committed drawing.
-const samplesPath = rel("scripts/pro-samples.json");
-const old = fs.existsSync(samplesPath) ? JSON.parse(fs.readFileSync(samplesPath, "utf8")) : {};
-const samples = {};
-for (const [st, k] of sampleSlots(STYLES.filter((s) => s.pro && s.showcase).map((s) => s.id))) {
-  const key = `${st}/${k}`, f = path.join(PRO_DIR, st, `${k}.svg`);
-  if (!ADD && (!only.length || only.includes(st)) && fs.existsSync(f)) samples[key] = fs.readFileSync(f, "utf8").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim();
-  else if (old[key]) samples[key] = old[key];
-  else console.warn(`${key}: no drawing in ${PRO_DIR} and none committed, the pricing page shows no sample there`);
-}
-fs.writeFileSync(samplesPath, JSON.stringify(samples, null, 1) + "\n");
-console.log(`Pricing samples: ${Object.keys(samples).length} → scripts/pro-samples.json`);
 
 // Signed-in customers copy Pro icons from the private repository (api/pro.js), not from this folder: warn when
 // the previews show icons that are not pushed there yet.

@@ -58,11 +58,10 @@ svg.ui path { stroke: currentColor; stroke-width: calc(var(--uw, 1.3) * 1px - 1.
 .pill-white { background: var(--white); color: var(--ink); box-shadow: 0 0 0 1px var(--control); } .pill-white:hover { background: var(--frost); }
 
 /* ---------- Hero ---------- */
-.hero { text-align: center; padding-block: 48px 32px; }
-.eyebrow { margin: 0; font-size: 13px; font-weight: 500; color: var(--slate); }
-.hero h1 { margin: 12px 0 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.04; font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; }
-.hero .lead { margin: 14px auto 0; max-width: 34em; font-size: 17px; color: var(--slate); text-wrap: pretty; }
-.strip { list-style: none; margin: 28px 0 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
+.hero { text-align: center; padding-block: 60px 40px; }
+.hero h1 { margin: 0; font-size: clamp(34px, 4.2vw, 46px); line-height: 1.04; font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; }
+.hero .lead { margin: 14px auto 0; max-width: 32em; font-size: 17px; color: var(--slate); text-wrap: pretty; }
+.strip { list-style: none; margin: 0 0 28px; padding: 0; display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
 .strip li { width: 88px; }
 .strip li.sep { width: 1px; height: 56px; margin-inline: 8px; background: var(--control); }
 .st { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; border-radius: 16px; }
@@ -77,42 +76,33 @@ svg.ui path { stroke: currentColor; stroke-width: calc(var(--uw, 1.3) * 1px - 1.
 .st .m { font-size: 11px; color: var(--steel); line-height: 18px; }
 
 /* ---------- Plans ---------- */
-/* Two cards on one set of rows (subgrid), so price, button, rule and list line up side by side.
-   The details (team rates, currency, cancelling) live in the FAQ. */
-.plans { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: 8px; }
-.plan { display: grid; grid-row: span 8; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding: 36px; border-radius: 28px; background: var(--mist); }
-.plan-pro { background: var(--ink); color: #fff; }
-.plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
-.plan-name { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
-.tag { height: 28px; padding-inline: 12px; display: inline-flex; align-items: center; border-radius: 9999px; background: var(--white); color: var(--ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 32px; }
-.price b { font-size: 56px; font-weight: 500; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
-.sub { margin: 10px 0 0; font-size: 14px; color: var(--slate); }
-.plan-pro .sub { color: rgba(255, 255, 255, 0.6); }
-.seat-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 40px; margin-top: 28px; }
-.note { font-size: 13px; color: var(--slate); }
-.plan-pro .note { color: rgba(255, 255, 255, 0.5); }
-.cta { margin-top: 16px; }
-.cta .pill { width: 100%; height: 52px; font-size: 15px; }
-.plan-pro .cta .pill { background: #fff; color: var(--ink); }
-.plan-pro .cta .pill:hover { background: var(--mist-2); }
-.reassure { margin: 12px 0 0; text-align: center; font-size: 13px; color: var(--steel); }
-.plan-pro .reassure { color: rgba(255, 255, 255, 0.5); }
-.login-link { display: block; margin: 6px auto 0; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.8); font-size: 13px; }
-.login-link:hover { color: #fff; text-decoration: underline; }
-#have-pro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-#have-pro .pill { width: auto; height: 40px; font-size: 14px; }
-.rule { width: 100%; height: 1px; margin: 28px 0 24px; border: 0; background: var(--control); }
-.plan-pro .rule { background: rgba(255, 255, 255, 0.12); }
-.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
-.chips li { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 9999px; background: var(--white); font-size: 12.5px; font-weight: 500; }
-.plan-pro .chips li { background: rgba(255, 255, 255, 0.08); }
-.checks { list-style: none; margin: 20px 0 0; padding: 0; display: grid; align-content: start; gap: 12px; font-size: 14px; }
-.checks li { display: flex; align-items: flex-start; gap: 10px; }
-.checks .ic { width: 16px; height: 16px; margin-top: 2px; --uw: 1.8; color: var(--steel); }
-.plan-pro .checks .ic { color: rgba(255, 255, 255, 0.6); }
-.checks a, .reassure a { color: inherit; text-underline-offset: 2px; }
-
+/* The cards share rows so prices, benefits and actions line up even when text wraps. */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 820px; margin-inline: auto; }
+.plan { --muted: #575957; --edge: #e1e2df; display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: clamp(22px, 3vw, 30px); border-radius: 26px; background: #f4f4f4; }
+.plan-free { background: white; box-shadow: inset 0 0 0 1px #e5e5e5; }
+.plan-top { display: flex; align-items: center; gap: 9px; }
+.plan-name { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.035em; }
+.tag { padding: 2px 7px; border: 1.5px solid currentColor; border-radius: 7px; color: var(--ink); font-size: 11px; font-weight: 500; }
+.plan-desc, .sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.price { display: flex; align-items: center; gap: 8px; margin-top: 24px; color: var(--muted); font-size: 13px; }
+.price b { color: var(--ink); font-weight: 500; font-size: 34px; letter-spacing: -.045em; line-height: 1; }
+.price .sub { max-width: 13ch; margin: 0; font-size: 12px; line-height: 1.35; }
+.rule { width: 100%; height: 0; border: 0; margin: 15px 0; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 9px; font-size: 13px; line-height: 1.5; }
+.checks li { display: flex; align-items: baseline; gap: 9px; }
+.checks .ic { align-self: flex-start; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; padding: 3px; background: #e8e8e8; color: var(--ink); }
+.checks a, .reassure a { color: inherit; text-underline-offset: 3px; }
+.cta { margin-top: 19px; }
+.cta .pill { width: 100%; height: 46px; background: white; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font-size: 14px; }
+.cta .pill:hover { background: #e4e5e1; }
+.plan-pro .cta .pill { background: var(--ink); color: white; box-shadow: none; }
+.plan-pro .cta .pill:hover { background: #353535; }
+.cta .pill:active { scale: .96; }
+.cta .pill:focus-visible { outline: 3px solid #409aff; outline-offset: 3px; }
+.reassure { margin: 9px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+.login-link { display: block; margin: 6px auto 0; padding: 4px; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.login-link:hover { color: var(--ink); text-decoration: underline; }
+#have-pro { display: grid; gap: 8px; text-align: center; font-size: 14px; }
 
 /* ---------- Sections ---------- */
 section { padding-block: 72px 0; }
@@ -226,9 +216,9 @@ details p a { color: var(--ink); }
 .footer-meta a:hover { color: var(--ink); }
 
 @media (max-width: 900px) {
-  .plans, .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .plan { padding: 28px 22px; border-radius: 24px; }
-  .plan-free .seat-row { min-height: 0; margin-top: 4px; }
+
   .buybar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--control); transform: translateY(110%); visibility: hidden; transition: transform 200ms var(--ease-out), visibility 0s 200ms; }
   .buybar.show { transform: none; visibility: visible; transition: transform 200ms var(--ease-out); }
   body.has-bar { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
@@ -277,8 +267,9 @@ details p a { color: var(--ink); }
   .end h2 { font-size: 26px; }
   .end-actions { flex-direction: column; align-self: stretch; gap: 8px; }
 }
-@media (max-width: 480px) {
-  .price b { font-size: 46px; }
+@media (max-width: 650px) {
+  .plans { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+  .plan { grid-row: auto; grid-template-rows: auto; }
 }
 @media (max-width: 420px) {
   .nav-link .label { display: none; }
@@ -301,9 +292,53 @@ __BANNER__
 <main class="wrap">
   <div class="narrow">
     <header class="hero">
-      <p class="eyebrow">Pricing</p>
       <h1>Start free. Pro unlocks every style.</h1>
       <p class="lead">Outline and Duotone are free forever under MIT. Pro adds __PRO_STYLE_WORD__ more styles and __PRO_COUNT__ more icons, drawn on the same 24 × 24 grid.</p>
+    </header>
+
+    <div class="plans">
+      <article class="plan plan-pro" id="pro" aria-labelledby="pro-title">
+        <div class="plan-top"><h2 class="plan-name" id="pro-title">Pro</h2><span class="tag">Lifetime</span></div>
+        <p class="plan-desc">The complete icon library for one person.</p>
+        <div class="price"><b id="pro-price">$29</b><span class="sub" id="pro-sub">One payment, yours to keep</span></div>
+        <div class="cta">
+          <div class="buy" data-hide-pro>
+            <a data-polar href="#" data-tip="Coming soon" class="pill soon" id="get-pro">Get Pro</a>
+            <p class="reassure">Checkout by Polar · No renewals</p>
+            <button type="button" class="login-link" id="login-link" data-acct-open hidden>Already have Pro? Log in</button>
+          </div>
+          <div id="have-pro" hidden><span>You have Pro.</span><a class="pill" href="./#stroke">Browse Pro icons</a></div>
+        </div>
+        <hr class="rule">
+        <ul class="checks">
+          <li>__ICON:shapes/check__<span>__ALL_COUNT__ icons, including everything in Free</span></li>
+          <li>__ICON:shapes/check__<span>Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated</span></li>
+          <li>__ICON:shapes/check__<span>Live strokes, adjustable to any weight</span></li>
+          <li>__ICON:shapes/check__<span>New icons as they ship</span></li>
+        </ul>
+      </article>
+
+      <article class="plan plan-free" aria-labelledby="free-title">
+        <div class="plan-top"><h2 class="plan-name" id="free-title">Free</h2></div>
+        <p class="plan-desc">Open-source icons. No account needed.</p>
+        <div class="price"><b>$0</b><span class="sub">Free forever</span></div>
+        <div class="cta">
+          <a class="pill pill-white" href="./#icons">Browse free icons</a>
+          <p class="reassure"><a href="https://github.com/nazmijavier/meya-icons" target="_blank" rel="noopener">MIT licensed</a> · Commercial use OK</p>
+        </div>
+        <hr class="rule">
+        <ul class="checks">
+          <li>__ICON:shapes/check__<span>__COUNT__ free icons</span></li>
+          <li>__ICON:shapes/check__<span>Outline, Duotone, Cursors and Flags</span></li>
+          <li>__ICON:shapes/check__<span>Copy as SVG or React</span></li>
+          <li>__ICON:shapes/check__<span><a href="https://www.npmjs.com/package/meya-icons" target="_blank" rel="noopener">npm package</a> and <a href="https://www.figma.com/community/plugin/1685393903679180914" target="_blank" rel="noopener">Figma plugin</a></span></li>
+        </ul>
+      </article>
+    </div>
+
+    <section id="styles" aria-labelledby="styles-title">
+      <h2 class="center" id="styles-title">See every style before you buy</h2>
+      <p class="lede">The same twelve icons in all eight styles. Outline and Duotone are yours to copy now; Pro styles show as previews until you buy.</p>
       <ul class="strip" aria-label="The same icon in all eight styles">
         <li><a class="st" href="#styles" data-style="outline" aria-label="Outline, free style: show it below"><span class="t">__SAMPLE:outline__</span><span class="n">Outline</span><span class="m">Free</span></a></li>
         <li><a class="st" href="#styles" data-style="duotone" aria-label="Duotone, free style: show it below"><span class="t">__SAMPLE:duotone__</span><span class="n">Duotone</span><span class="m">Free</span></a></li>
@@ -315,61 +350,6 @@ __BANNER__
         <li><a class="st" href="#styles" data-style="glass" aria-label="Glass, Pro style: show it below"><span class="t">__SAMPLE:glass__</span><span class="n">Glass</span><span class="m"><span class="pro">PRO</span></span></a></li>
         <li><a class="st" href="#styles" data-style="animated" aria-label="Animated, Pro style: show it below"><span class="t">__SAMPLE:animated__</span><span class="n">Animated</span><span class="m"><span class="pro">PRO</span></span></a></li>
       </ul>
-    </header>
-
-    <div class="plans">
-      <div class="plan plan-pro" id="pro">
-        <div class="plan-top"><span class="plan-name">__ICON:general/star__Pro</span><span class="tag">Pay once</span></div>
-        <div class="price">
-          <b id="pro-price">$29</b>
-        </div>
-        <p class="sub" id="pro-sub">One payment, yours to keep</p>
-        <div class="seat-row">
-          <span class="note">One person · No subscription</span>
-        </div>
-        <div class="cta">
-          <div class="buy" data-hide-pro>
-            <a data-polar href="#" data-tip="Coming soon" class="pill soon" id="get-pro">Get Pro</a>
-            <p class="reassure">Checkout by Polar · No renewals</p>
-            <button type="button" class="login-link" id="login-link" data-acct-open hidden>Already have Pro? Log in</button>
-          </div>
-          <div id="have-pro" hidden><span>You have Pro.</span><a class="pill" href="./#stroke">Browse Pro icons</a></div>
-        </div>
-        <hr class="rule">
-        <ul class="chips" aria-label="Pro styles"><li>Stroke</li><li>Stroke Duotone</li><li>Sharp</li><li>Filled</li><li>Glass</li><li>Animated</li></ul>
-        <ul class="checks">
-          <li>__ICON:shapes/check__<span>Everything in Free</span></li>
-          <li>__ICON:shapes/check__<span>__ALL_COUNT__ icons in all</span></li>
-          <li>__ICON:shapes/check__<span>Live strokes, any weight</span></li>
-          <li>__ICON:shapes/check__<span>New icons as they ship</span></li>
-          <li>__ICON:shapes/check__<span>Pay once, keep it for good</span></li>
-        </ul>
-      </div>
-
-      <div class="plan plan-free">
-        <div class="plan-top"><span class="plan-name">__ICON:general/user__Free</span></div>
-        <div class="price"><b>$0</b></div>
-        <p class="sub">Forever</p>
-        <div class="seat-row"><span class="note">No account needed</span></div>
-        <div class="cta">
-          <a class="pill pill-white" href="./#icons">Browse free icons</a>
-          <p class="reassure"><a href="https://github.com/nazmijavier/meya-icons" target="_blank" rel="noopener">MIT licensed</a> · Commercial use OK</p>
-        </div>
-        <hr class="rule">
-        <ul class="chips" aria-label="Free styles"><li>Outline</li><li>Duotone</li><li>Cursors</li><li>Flags</li></ul>
-        <ul class="checks">
-          <li>__ICON:shapes/check__<span>__COUNT__ icons</span></li>
-          <li>__ICON:shapes/check__<span>Copy as SVG or React</span></li>
-          <li>__ICON:shapes/check__<span><a href="https://www.npmjs.com/package/meya-icons" target="_blank" rel="noopener">npm package</a></span></li>
-          <li>__ICON:shapes/check__<span><a href="https://www.figma.com/community/plugin/1685393903679180914" target="_blank" rel="noopener">Figma plugin</a></span></li>
-        </ul>
-      </div>
-    </div>
-
-
-    <section id="styles" aria-labelledby="styles-title">
-      <h2 class="center" id="styles-title">See every style before you buy</h2>
-      <p class="lede">The same twelve icons in all eight styles. Outline and Duotone are yours to copy now; Pro styles show as previews until you buy.</p>
       <div class="gallery">
         <div class="tabs" role="tablist" aria-orientation="vertical" aria-label="Styles">
           <p class="grp">Free</p>
@@ -380,7 +360,7 @@ __BANNER__
           <button type="button" role="tab" class="gt" id="tab-stroke-duotone" data-style="stroke-duotone" data-label="Stroke Duotone" data-count="__PRO_N:stroke-duotone__" data-look="Live strokes with a 30% tint fill, thinner or bolder" data-href="./#stroke-duotone" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Stroke Duotone<span class="pro">PRO</span></span><span class="ct">__PRO_N:stroke-duotone__</span></button>
           <button type="button" role="tab" class="gt" id="tab-sharp" data-style="sharp" data-label="Sharp" data-count="__PRO_N:sharp__" data-look="Strokes with square caps and mitered corners" data-href="./#sharp" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Sharp<span class="pro">PRO</span></span><span class="ct">__PRO_N:sharp__</span></button>
           <button type="button" role="tab" class="gt" id="tab-filled" data-style="filled" data-label="Filled" data-count="__PRO_N:filled__" data-look="Solid shapes for active and selected states" data-href="./#filled" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Filled<span class="pro">PRO</span></span><span class="ct">__PRO_N:filled__</span></button>
-          <button type="button" role="tab" class="gt" id="tab-glass" data-style="glass" data-label="Glass" data-count="__PRO_N:glass__" data-look="Glossy glass in a blue-to-violet gradient" data-href="./#glass" aria-controls="g-panel" aria-selected="true" tabindex="0"><span class="nm">Glass<span class="pro">PRO</span></span><span class="ct">__PRO_N:glass__</span></button>
+          <button type="button" role="tab" class="gt" id="tab-glass" data-style="glass" data-label="Glass" data-count="__PRO_N:glass__" data-look="Monochrome glass with silver highlights and graphite shadows" data-href="./#glass" aria-controls="g-panel" aria-selected="true" tabindex="0"><span class="nm">Glass<span class="pro">PRO</span></span><span class="ct">__PRO_N:glass__</span></button>
           <button type="button" role="tab" class="gt" id="tab-animated" data-style="animated" data-label="Animated" data-count="__PRO_N:animated__" data-look="Icons that move, each with its own motion, as animated SVG" data-href="./#animated" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Animated<span class="pro">PRO</span></span><span class="ct">__PRO_N:animated__</span></button>
         </div>
         <div>
@@ -398,7 +378,7 @@ __BANNER__
             <li data-ref="finance-ecommerce/wallet" style="--x:12;--y:5"><span class="g-o">__SAMPLE:finance-ecommerce/wallet__</span><span class="g-d">__DUO:finance-ecommerce/wallet__</span><span class="g-pv" style="--u:url(pro/glass/finance-ecommerce/wallet.webp)"></span><span class="g-still" aria-hidden="true"></span><span class="vh">Wallet</span></li>
             <li data-ref="alerts-feedback/notification" style="--x:10;--y:1"><span class="g-o">__SAMPLE:alerts-feedback/notification__</span><span class="g-d">__DUO:alerts-feedback/notification__</span><span class="g-pv" style="--u:url(pro/glass/alerts-feedback/notification.webp)"></span><span class="g-still" aria-hidden="true"></span><span class="vh">Notification</span></li>
           </ul>
-          <div class="g-cap" aria-live="polite"><span><b id="g-name">Glass</b> · <span class="look" id="g-look">Glossy glass in a blue-to-violet gradient</span></span><a id="g-link" href="./#glass">Browse all __PRO_N:glass__ Glass icons →</a></div>
+          <div class="g-cap" aria-live="polite"><span><b id="g-name">Glass</b> · <span class="look" id="g-look">Monochrome glass with silver highlights and graphite shadows</span></span><a id="g-link" href="./#glass">Preview Glass icons →</a></div>
           <p class="g-note" id="g-note">Preview only. With Pro, copy it as SVG or React. Previews are watermarked.</p>
         </div>
       </div>
@@ -498,7 +478,7 @@ __POLAR_EMBED__
     const free = tab.hasAttribute("data-free");
     $("#g-name").textContent = tab.dataset.label;
     $("#g-look").textContent = tab.dataset.look;
-    $("#g-link").textContent = `Browse all ${tab.dataset.count} ${tab.dataset.label} icons →`;
+    $("#g-link").textContent = free || window.meyaAuth?.state.signedIn ? `Browse all ${tab.dataset.count} ${tab.dataset.label} icons →` : `Preview ${tab.dataset.label} icons →`;
     $("#g-link").href = tab.dataset.href;
     $("#g-note").textContent = free ? "Free under MIT. Copy it now as SVG or React."
       : "Preview only. With Pro, copy it as SVG or React." + (id === "glass" ? " Previews are watermarked." : "") + (id === "animated" && reduced ? " Motion is paused because your device asks for less motion." : "");

@@ -6,8 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CATEGORIES, COLOR_SETS, HIDDEN } from "./categories.mjs";
 import { keywordsFor } from "./keywords.mjs";
-import { PRO_DIR, PRO_SAMPLES, previewIcons, proIcons } from "./pro.mjs";
-const SAMPLES = (() => { try { return JSON.parse(fs.readFileSync(new URL("./pro-samples.json", import.meta.url), "utf8")); } catch { return {}; } })();
+import { PRO_DIR, PUBLIC_PREVIEWS, previewIcons, proIcons } from "./pro.mjs";
 import { STYLES } from "./styles.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -100,22 +99,13 @@ const siteCategories = categories.map((c) => ({ ...c, counts: { ...c.counts, ...
 const POLAR_CHECKOUT = "https://buy.polar.sh/polar_cl_q1mr0sJ5SrWwjHDULEIcYpqVicPmC4nyfxh8j0HNACB";
 // Pro styles that have shipped are the showcase ones (browsable on the site); the others show as coming soon.
 const PRO_STYLES = STYLES.filter((st) => st.pro && st.showcase).map((st) => st.id);
-const TEASER = PRO_SAMPLES;
-let proCount = 0, proPreview = "";
+let proCount = 0;
 const proCounts = {};
 // Pro counts are the icons the site previews (scripts/pro-previews.json), so every computer builds the same numbers.
 for (const st of PRO_STYLES) {
   proCounts[st] = PREVIEWS[st] ? PREVIEWS[st].icons.length : 0;
   proCount += proCounts[st];
 }
-for (const n of TEASER) {
-  // one teaser icon per slot, cycling through the Pro styles; drawings from scripts/pro-samples.json
-  const st = PRO_STYLES[TEASER.indexOf(n) % PRO_STYLES.length], inner = SAMPLES[`${st}/${n}`];
-  if (!inner) continue;
-  const attrs = st === "pixel" ? ' shape-rendering="crispEdges"' : "";
-  proPreview += `<span><svg viewBox="0 0 24 24" fill="none"${attrs}>${inner}</svg></span>`;
-}
-
 // ---------- Footer shared by every page ----------
 const FOOTER = `<footer class="footer">
   <div class="wrap">
@@ -199,13 +189,12 @@ const fragment = fs
     .replace("__ACCOUNT_BUTTON__", ACCOUNT_BUTTON)
   .replace("__ACCOUNT__", ACCOUNT)
   .replace("__FOOTER__", FOOTER)
-  .replace("/*__DATA__*/", `window.MEYA=${JSON.stringify({ categories: siteCategories, styles: siteStyles, icons: showcaseIcons })};`)
+  .replace("/*__DATA__*/", `window.MEYA=${JSON.stringify({ categories: siteCategories, styles: siteStyles, icons: showcaseIcons, samples: PUBLIC_PREVIEWS })};`)
   .replace("/*__SEARCH__*/", SEARCH)
   .replaceAll("__SPONSOR_LOGO__", fs.readFileSync(rel("assets/logo.svg"), "utf8").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim())
   .replace("__CLICK_SOUND__", fs.readFileSync(rel("assets/click.wav")).toString("base64"))
   .replaceAll("__COUNT__", total.toLocaleString("en-US"))
   .replaceAll("__PRO_COUNT__", proCount.toLocaleString("en-US"))
-  .replace("__PRO_PREVIEW__", proPreview)
   .replace('href="#pricing" class="plan-cta soon" id="get-pro" data-tip="Coming soon"', CHECKOUT_URL ? `href="${CHECKOUT_URL}" class="plan-cta" id="get-pro" target="_blank" rel="noopener"` : 'href="#pricing" class="plan-cta soon" id="get-pro" data-tip="Coming soon"')
   .replaceAll("__STYLECOUNT__", String(lineStyles.length))
   .replaceAll("__CATS__", String(categories.length))
@@ -246,7 +235,7 @@ if (fs.existsSync(pluginTpl)) {
   const pluginIcons = showcaseIcons.map((i) => ({ ...i, v: Object.fromEntries(Object.entries(i.v).filter(([id]) => pluginStyles.some((st) => st.id === id))) }));
   const figmaUi = fs
     .readFileSync(pluginTpl, "utf8")
-    .replace("/*__DATA__*/", `window.MEYA=${JSON.stringify({ site: SITE, checkout: CHECKOUT_URL, categories: siteCategories, styles: pluginStyles, icons: pluginIcons })};`)
+    .replace("/*__DATA__*/", `window.MEYA=${JSON.stringify({ site: SITE, checkout: CHECKOUT_URL, categories: siteCategories, styles: pluginStyles, icons: pluginIcons, samples: PUBLIC_PREVIEWS })};`)
   .replace("/*__SEARCH__*/", SEARCH);
   const at = figmaUi.indexOf("</style>") + 8;
   fs.writeFileSync(
@@ -329,13 +318,8 @@ if (PUBLISH_SPONSOR_PAGE) {
     .replace(/__STYLE_N:([a-z]+)__/g, (m, st) => styles.find((x) => x.id === st).count.toLocaleString("en-US"))
     .replace(/__PRO_N:([a-z-]+)__/g, (m, st) => (proCounts[st] || siteStyles.find((x) => x.id === st).count).toLocaleString("en-US"))
     .replace(/__SAMPLE:([a-z-]+)__/g, (m, st) => {
-      // free styles from icons/, Pro styles from scripts/pro-samples.json
-      const f = rel("icons", st, "general/home.svg");
-      const inner = ["outline", "duotone"].includes(st)
-        ? fs.existsSync(f) && fs.readFileSync(f, "utf8").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim()
-        : SAMPLES[`${st}/general/home`];
-      if (!inner) return "";
-      return `<svg viewBox="0 0 24 24" fill="none"${st === "pixel" ? ' shape-rendering="crispEdges"' : ""} aria-hidden="true">${inner}</svg>`;
+      if (PRO_STYLES.includes(st)) return `<img width="28" height="28" src="pro/${st}/general/home.webp" alt="">`;
+      return inline(st, "general/home");
     })
     .replaceAll('data-polar href="#" data-tip="Coming soon" class="pill soon"', CHECKOUT_URL ? `href="${CHECKOUT_URL}"${EMBED_CHECKOUT ? ' data-polar-checkout data-polar-checkout-theme="dark"' : ""} target="_blank" rel="noopener" class="pill"` : 'href="#" data-tip="Coming soon" class="pill soon"')
     .replaceAll("__VERSION__", VERSION)

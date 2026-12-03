@@ -17,8 +17,17 @@ export async function GET(request) {
   if (!s) return json(401, { error: "signed_out" }, headers);
   const q = new URL(request.url).searchParams;
   const style = q.get("style") || "", icon = q.get("icon") || "";
-  if (!PRO_STYLES.includes(style) || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(icon) || HIDDEN.includes(icon.split("/")[0])) return json(404, { error: "not_found" }, headers);
-  const path = `${style}/${icon}.svg`;
+  const asset = q.get("asset") || "svg";
+  const isIcon = /^[a-z0-9-]+\/[a-z0-9-]+$/.test(icon) && !HIDDEN.includes(icon.split("/")[0]);
+  if (!PRO_STYLES.includes(style) || !["sprite", "tile", "detail", "svg"].includes(asset) ||
+      (asset === "sprite" ? icon !== "" : !isIcon) || (asset === "tile" && style !== "animated")) {
+    return json(404, { error: "not_found" }, headers);
+  }
+  const path = asset === "sprite" ? `previews/${style}.webp`
+    : asset === "svg" ? `${style}/${icon}.svg`
+    : `previews/${style}/${icon}${asset === "tile" ? ".tile" : ""}.webp`;
+  headers.set("Cache-Control", "private, no-store");
+  headers.set("X-Content-Type-Options", "nosniff");
   let hit = cache.get(path);
   if (!hit || Date.now() - hit.at > TTL) {
     const repo = process.env.PRO_REPO || "nazmijavier/meya-icons-pro", ref = process.env.PRO_REF || "main";
@@ -34,11 +43,14 @@ export async function GET(request) {
     } catch { return json(502, { error: "storage" }, headers); }
     if (r.status === 404) return json(404, { error: "not_found" }, headers);
     if (!r.ok) return json(502, { error: "storage" }, headers);
+    if (asset !== "svg") {
+      headers.set("Content-Type", "image/webp");
+      return new Response(r.body, { headers });
+    }
     hit = { svg: await r.text(), at: Date.now() };
     cache.set(path, hit);
   }
   headers.set("Content-Type", "image/svg+xml; charset=utf-8");
-  headers.set("Cache-Control", "private, no-store"); // never cached by the CDN: it is a paid file
   headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
   headers.set("X-Content-Type-Options", "nosniff");
   return new Response(hit.svg, { status: 200, headers });

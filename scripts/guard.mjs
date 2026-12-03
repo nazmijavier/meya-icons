@@ -5,8 +5,7 @@
 //   - anything in docs/pro/ that is not a WebP preview, a preview larger than the site shows, or a preview of a
 //     hidden category (HIDDEN in categories.mjs: not released yet)
 //   - the owner build (admin/), the Pro folder, the Figma plugin, tools or zips
-//   - when ../meya-icons-pro is on this computer: any Pro drawing copied into a tracked file, except the few
-//     samples the pricing page shows (PRO_SAMPLES in pro.mjs)
+//   - when ../meya-icons-pro is on this computer: any Pro drawing copied into a tracked file, including the pricing samples
 // Usage: node scripts/guard.mjs            checks every tracked file (CI runs this)
 //        node scripts/guard.mjs --staged   checks what is about to be committed (the pre-commit hook runs this)
 import { execFileSync } from "node:child_process";
@@ -14,8 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { COLOR_SETS, HIDDEN } from "./categories.mjs";
-import { PRO_DIR, PRO_SAMPLES, sampleSlots } from "./pro.mjs";
-import { STYLES } from "./styles.mjs";
+import { PRO_DIR, PUBLIC_PREVIEWS } from "./pro.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STAGED = process.argv.includes("--staged");
@@ -57,14 +55,10 @@ for (const f of files) {
     const size = webpSize(read(f));
     if (!size) { bad(f, "not a readable WebP"); continue; }
     const sprite = /^docs\/pro\/[^/]+\.webp$/.test(f);
+    if (!sprite && !PUBLIC_PREVIEWS.includes(f.split("/").slice(3).join("/").replace(/(?:\.tile)?\.webp$/, ""))) bad(f, "outside the public preview selection");
     const [w] = size, max = sprite ? CELL * COLS : BIG;
     if (w > max) bad(f, `preview is ${w}px wide, more than ${max}px: large previews can be traced back into vectors`);
     continue;
-  }
-  if (f === "scripts/pro-samples.json") {
-    const allowed = new Set(sampleSlots(STYLES.filter((s) => s.pro && s.showcase).map((s) => s.id)).map(([s, k]) => `${s}/${k}`));
-    const extra = Object.keys(JSON.parse(read(f).toString("utf8"))).filter((k) => !allowed.has(k));
-    if (extra.length) bad(f, `holds Pro drawings that are not pricing samples: ${extra.slice(0, 5).join(", ")}`);
   }
   if (f === "scripts/pro-previews.json") {
     const listed = Object.entries(JSON.parse(read(f).toString("utf8"))).flatMap(([st, m]) => m.icons.map(([k]) => `${st}/${k}`));
@@ -80,15 +74,14 @@ if (fs.existsSync(PRO_DIR)) {
   const free = new Set();
   const freeFiles = new Set([...files, ...git("ls-files", "-z", "icons").split("\0")].filter((f) => /^icons\/.*\.svg$/.test(f)));
   for (const f of freeFiles) if (STAGED || fs.existsSync(path.join(root, f))) for (const [, d] of read(f).toString("utf8").matchAll(/\sd="([^"]{60,})"/g)) free.add(d);
-  const isSample = (k) => PRO_SAMPLES.includes(k.split(path.sep).slice(1).join("/").replace(/\.svg$/, ""));
-  const pro = new Map(), sample = new Set();
+  const pro = new Map();
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) { if (e.name !== "node_modules" && e.name !== "tools") walk(p); }
       else if (e.name.endsWith(".svg")) {
         const k = path.relative(PRO_DIR, p);
-        for (const [, d] of fs.readFileSync(p, "utf8").matchAll(/\sd="([^"]{60,})"/g)) if (isSample(k)) sample.add(d); else if (!free.has(d)) pro.set(d, k);
+        for (const [, d] of fs.readFileSync(p, "utf8").matchAll(/\sd="([^"]{60,})"/g)) if (!free.has(d)) pro.set(d, k);
       }
     }
   };
@@ -97,7 +90,7 @@ if (fs.existsSync(PRO_DIR)) {
     if (!/\.(svg|html|js|mjs|json|md|txt)$/.test(f)) continue;
     const text = read(f).toString("utf8");
     for (const [, d] of text.matchAll(/(?:\sd=|["'])"?([Mm][^"'<>]{59,})/g)) {
-      const v = d.replace(/["\\]+$/, ""), hit = !sample.has(v) && pro.get(v);
+      const v = d.replace(/["\\]+$/, ""), hit = pro.get(v);
       if (hit) { bad(f, `holds the drawing of Pro ${hit}`); break; }
     }
   }

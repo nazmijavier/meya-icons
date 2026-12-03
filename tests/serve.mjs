@@ -102,7 +102,7 @@ const github = http.createServer((req, res) => {
   if (!req.headers["user-agent"]) { res.writeHead(403); return res.end("User-Agent required"); }
   const f = m && path.join(PRO, decodeURIComponent(m[1]));
   const gone = m && [...missing].some((p) => decodeURIComponent(m[1]).startsWith(p));
-  if (f && !gone && fs.existsSync(f)) { res.writeHead(200, { "Content-Type": "application/vnd.github.raw" }); return res.end(fs.readFileSync(f, "utf8")); }
+  if (f && !gone && fs.existsSync(f)) { res.writeHead(200, { "Content-Type": "application/vnd.github.raw" }); return res.end(fs.readFileSync(f)); }
   res.writeHead(404); res.end("{}");
 });
 

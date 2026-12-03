@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pricing · Meya Icons</title>
-<meta name="description" content="Outline and Duotone are free forever under MIT. Pro adds Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated: 7,042 more icons, for $29, paid once.">
+<meta name="description" content="Outline and Duotone are free forever under MIT. Pro adds Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated: 8,326 more icons, for $29, paid once.">
 <!--og-->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Meya Icons">
 <meta property="og:title" content="Pricing · Meya Icons">
-<meta property="og:description" content="Outline and Duotone are free forever under MIT. Pro adds Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated: 7,042 more icons, for $29, paid once.">
+<meta property="og:description" content="Outline and Duotone are free forever under MIT. Pro adds Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated: 8,326 more icons, for $29, paid once.">
 <meta property="og:url" content="https://icons.meyalab.com/pricing">
 <meta property="og:image" content="https://icons.meyalab.com/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Meya Icons: 3,072 free icons in Outline and Duotone, plus cursors and flags">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pricing · Meya Icons">
-<meta name="twitter:description" content="Outline and Duotone are free forever under MIT. Pro adds Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated: 7,042 more icons, for $29, paid once.">
+<meta name="twitter:description" content="Outline and Duotone are free forever under MIT. Pro adds Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated: 8,326 more icons, for $29, paid once.">
 <meta name="twitter:image" content="https://icons.meyalab.com/og.jpg">
 <link rel="canonical" href="https://icons.meyalab.com/pricing">
 <!--/og-->
@@ -79,11 +79,10 @@ svg.ui path { stroke: currentColor; stroke-width: calc(var(--uw, 1.3) * 1px - 1.
 .pill-white { background: var(--white); color: var(--ink); box-shadow: 0 0 0 1px var(--control); } .pill-white:hover { background: var(--frost); }
 
 /* ---------- Hero ---------- */
-.hero { text-align: center; padding-block: 48px 32px; }
-.eyebrow { margin: 0; font-size: 13px; font-weight: 500; color: var(--slate); }
-.hero h1 { margin: 12px 0 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.04; font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; }
-.hero .lead { margin: 14px auto 0; max-width: 34em; font-size: 17px; color: var(--slate); text-wrap: pretty; }
-.strip { list-style: none; margin: 28px 0 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
+.hero { text-align: center; padding-block: 60px 40px; }
+.hero h1 { margin: 0; font-size: clamp(34px, 4.2vw, 46px); line-height: 1.04; font-weight: 500; letter-spacing: -0.04em; text-wrap: balance; }
+.hero .lead { margin: 14px auto 0; max-width: 32em; font-size: 17px; color: var(--slate); text-wrap: pretty; }
+.strip { list-style: none; margin: 0 0 28px; padding: 0; display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
 .strip li { width: 88px; }
 .strip li.sep { width: 1px; height: 56px; margin-inline: 8px; background: var(--control); }
 .st { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; border-radius: 16px; }
@@ -98,42 +97,33 @@ svg.ui path { stroke: currentColor; stroke-width: calc(var(--uw, 1.3) * 1px - 1.
 .st .m { font-size: 11px; color: var(--steel); line-height: 18px; }
 
 /* ---------- Plans ---------- */
-/* Two cards on one set of rows (subgrid), so price, button, rule and list line up side by side.
-   The details (team rates, currency, cancelling) live in the FAQ. */
-.plans { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: 8px; }
-.plan { display: grid; grid-row: span 8; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding: 36px; border-radius: 28px; background: var(--mist); }
-.plan-pro { background: var(--ink); color: #fff; }
-.plan-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
-.plan-name { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
-.tag { height: 28px; padding-inline: 12px; display: inline-flex; align-items: center; border-radius: 9999px; background: var(--white); color: var(--ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 32px; }
-.price b { font-size: 56px; font-weight: 500; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
-.sub { margin: 10px 0 0; font-size: 14px; color: var(--slate); }
-.plan-pro .sub { color: rgba(255, 255, 255, 0.6); }
-.seat-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 40px; margin-top: 28px; }
-.note { font-size: 13px; color: var(--slate); }
-.plan-pro .note { color: rgba(255, 255, 255, 0.5); }
-.cta { margin-top: 16px; }
-.cta .pill { width: 100%; height: 52px; font-size: 15px; }
-.plan-pro .cta .pill { background: #fff; color: var(--ink); }
-.plan-pro .cta .pill:hover { background: var(--mist-2); }
-.reassure { margin: 12px 0 0; text-align: center; font-size: 13px; color: var(--steel); }
-.plan-pro .reassure { color: rgba(255, 255, 255, 0.5); }
-.login-link { display: block; margin: 6px auto 0; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.8); font-size: 13px; }
-.login-link:hover { color: #fff; text-decoration: underline; }
-#have-pro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-#have-pro .pill { width: auto; height: 40px; font-size: 14px; }
-.rule { width: 100%; height: 1px; margin: 28px 0 24px; border: 0; background: var(--control); }
-.plan-pro .rule { background: rgba(255, 255, 255, 0.12); }
-.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
-.chips li { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 9999px; background: var(--white); font-size: 12.5px; font-weight: 500; }
-.plan-pro .chips li { background: rgba(255, 255, 255, 0.08); }
-.checks { list-style: none; margin: 20px 0 0; padding: 0; display: grid; align-content: start; gap: 12px; font-size: 14px; }
-.checks li { display: flex; align-items: flex-start; gap: 10px; }
-.checks .ic { width: 16px; height: 16px; margin-top: 2px; --uw: 1.8; color: var(--steel); }
-.plan-pro .checks .ic { color: rgba(255, 255, 255, 0.6); }
-.checks a, .reassure a { color: inherit; text-underline-offset: 2px; }
-
+/* The cards share rows so prices, benefits and actions line up even when text wraps. */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 820px; margin-inline: auto; }
+.plan { --muted: #575957; --edge: #e1e2df; display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: clamp(22px, 3vw, 30px); border-radius: 26px; background: #f4f4f4; }
+.plan-free { background: white; box-shadow: inset 0 0 0 1px #e5e5e5; }
+.plan-top { display: flex; align-items: center; gap: 9px; }
+.plan-name { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.035em; }
+.tag { padding: 2px 7px; border: 1.5px solid currentColor; border-radius: 7px; color: var(--ink); font-size: 11px; font-weight: 500; }
+.plan-desc, .sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.price { display: flex; align-items: center; gap: 8px; margin-top: 24px; color: var(--muted); font-size: 13px; }
+.price b { color: var(--ink); font-weight: 500; font-size: 34px; letter-spacing: -.045em; line-height: 1; }
+.price .sub { max-width: 13ch; margin: 0; font-size: 12px; line-height: 1.35; }
+.rule { width: 100%; height: 0; border: 0; margin: 15px 0; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 9px; font-size: 13px; line-height: 1.5; }
+.checks li { display: flex; align-items: baseline; gap: 9px; }
+.checks .ic { align-self: flex-start; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; padding: 3px; background: #e8e8e8; color: var(--ink); }
+.checks a, .reassure a { color: inherit; text-underline-offset: 3px; }
+.cta { margin-top: 19px; }
+.cta .pill { width: 100%; height: 46px; background: white; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font-size: 14px; }
+.cta .pill:hover { background: #e4e5e1; }
+.plan-pro .cta .pill { background: var(--ink); color: white; box-shadow: none; }
+.plan-pro .cta .pill:hover { background: #353535; }
+.cta .pill:active { scale: .96; }
+.cta .pill:focus-visible { outline: 3px solid #409aff; outline-offset: 3px; }
+.reassure { margin: 9px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+.login-link { display: block; margin: 6px auto 0; padding: 4px; border: 0; background: none; color: var(--muted); font-size: 12px; }
+.login-link:hover { color: var(--ink); text-decoration: underline; }
+#have-pro { display: grid; gap: 8px; text-align: center; font-size: 14px; }
 
 /* ---------- Sections ---------- */
 section { padding-block: 72px 0; }
@@ -247,9 +237,9 @@ details p a { color: var(--ink); }
 .footer-meta a:hover { color: var(--ink); }
 
 @media (max-width: 900px) {
-  .plans, .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .faq-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .plan { padding: 28px 22px; border-radius: 24px; }
-  .plan-free .seat-row { min-height: 0; margin-top: 4px; }
+
   .buybar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--control); transform: translateY(110%); visibility: hidden; transition: transform 200ms var(--ease-out), visibility 0s 200ms; }
   .buybar.show { transform: none; visibility: visible; transition: transform 200ms var(--ease-out); }
   body.has-bar { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
@@ -298,8 +288,9 @@ details p a { color: var(--ink); }
   .end h2 { font-size: 26px; }
   .end-actions { flex-direction: column; align-self: stretch; gap: 8px; }
 }
-@media (max-width: 480px) {
-  .price b { font-size: 46px; }
+@media (max-width: 650px) {
+  .plans { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+  .plan { grid-row: auto; grid-template-rows: auto; }
 }
 @media (max-width: 420px) {
   .nav-link .label { display: none; }
@@ -322,49 +313,15 @@ details p a { color: var(--ink); }
 <main class="wrap">
   <div class="narrow">
     <header class="hero">
-      <p class="eyebrow">Pricing</p>
       <h1>Start free. Pro unlocks every style.</h1>
-      <p class="lead">Outline and Duotone are free forever under MIT. Pro adds six more styles and 7,042 more icons, drawn on the same 24 × 24 grid.</p>
-      <ul class="strip" aria-label="The same icon in all eight styles">
-        <li><a class="st" href="#styles" data-style="outline" aria-label="Outline, free style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.116 10.314l7.126-6.318c.497-.441 1.094-.667 1.758-.667.664 0 1.261.226 1.758.667l7.126 6.318c.275.244.292.674.036.938-.24.249-.639.265-.898.035l-.58-.514v6.539c0 1.002-.361 1.872-1.069 2.581-.709.709-1.579 1.069-2.581 1.069h-7.584c-1.002 0-1.872-.36-2.581-1.069-.708-.709-1.069-1.579-1.069-2.581v-6.539l-.58.514c-.267.237-.68.212-.917-.055-.237-.267-.212-.681.055-.918zm9.78-5.345 5.246 4.651v7.692c0 .643-.234 1.207-.688 1.662-.455.454-1.02.688-1.662.688h-7.584c-.642 0-1.207-.234-1.662-.688-.454-.455-.688-1.019-.688-1.662v-7.692l5.246-4.651c.514-.455 1.278-.455 1.792 0zm.644 9.066h.56c.849 0 1.54.691 1.54 1.54 0 .849-.691 1.54-1.54 1.54h-.56c-.849 0-1.54-.691-1.54-1.54 0-.849.691-1.54 1.54-1.54z" fill="currentColor" fill-rule="evenodd"/></svg></span><span class="n">Outline</span><span class="m">Free</span></a></li>
-        <li><a class="st" href="#styles" data-style="duotone" aria-label="Duotone, free style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.116 10.314l7.126-6.318c.497-.441 1.094-.667 1.758-.667.664 0 1.261.226 1.758.667l7.126 6.318c.275.244.292.674.036.938-.24.249-.639.265-.898.035l-.58-.514v6.539c0 1.002-.361 1.872-1.069 2.581-.709.709-1.579 1.069-2.581 1.069h-7.584c-1.002 0-1.872-.36-2.581-1.069-.708-.709-1.069-1.579-1.069-2.581v-6.539l-.58.514c-.267.237-.68.212-.917-.055-.237-.267-.212-.681.055-.918zm9.78-5.345 5.246 4.651v7.692c0 .643-.234 1.207-.688 1.662-.455.454-1.02.688-1.662.688h-7.584c-.642 0-1.207-.234-1.662-.688-.454-.455-.688-1.019-.688-1.662v-7.692l5.246-4.651c.514-.455 1.278-.455 1.792 0z" fill="currentColor" fill-rule="evenodd"/>
-  <path d="M13.54 14.035h.56c.849 0 1.54.691 1.54 1.54 0 .849-.691 1.54-1.54 1.54h-.56c-.849 0-1.54-.691-1.54-1.54 0-.849.691-1.54 1.54-1.54z" fill="currentColor" fill-opacity="0.3" fill-rule="evenodd"/></svg></span><span class="n">Duotone</span><span class="m">Free</span></a></li>
-        <li class="sep" aria-hidden="true"></li>
-        <li><a class="st" href="#styles" data-style="stroke" aria-label="Stroke, Pro style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.20814 9.34766V17.312C5.20814 18.9688 6.55128 20.312 8.20813 20.312H15.7919C17.4488 20.312 18.7919 18.9688 18.7919 17.312V9.34766" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M3.54712 10.8007L10.6731 4.48219C11.4303 3.8108 12.5697 3.8108 13.3269 4.48219L20.4529 10.8007" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M12 15.5748C12 14.7243 12.6895 14.0348 13.5401 14.0348H14.1001C14.9506 14.0348 15.6401 14.7243 15.6401 15.5748C15.6401 16.4254 14.9506 17.1149 14.1001 17.1149H13.54C12.6895 17.1149 12 16.4254 12 15.5748Z" fill="currentColor" stroke="none"/></svg></span><span class="n">Stroke</span><span class="m"><span class="pro">PRO</span></span></a></li>
-        <li><a class="st" href="#styles" data-style="stroke-duotone" aria-label="Stroke Duotone, Pro style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.20813 9.34766V17.312C5.20813 18.9688 6.55127 20.312 8.20813 20.312H15.7919C17.4487 20.312 18.7919 18.9688 18.7919 17.312V9.34766" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M3.54712 10.8007L10.6731 4.48219C11.4303 3.8108 12.5697 3.8108 13.3269 4.48219L20.4529 10.8007" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M12 15.5748C12 14.7243 12.6895 14.0348 13.54 14.0348H14.1001C14.9506 14.0348 15.6401 14.7243 15.6401 15.5748C15.6401 16.4254 14.9506 17.1149 14.1001 17.1149H13.54C12.6895 17.1149 12 16.4254 12 15.5748Z" fill="currentColor" fill-opacity="0.3" stroke="none"/></svg></span><span class="n">Stroke Duotone</span><span class="m"><span class="pro">PRO</span></span></a></li>
-        <li><a class="st" href="#styles" data-style="sharp" aria-label="Sharp, Pro style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.208 9.668V20.312H18.792V9.668" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"/>
-  <path d="M3.547 10.801L12 3.306L20.453 10.801" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10"/>
-  <path d="M12.174 14.182H15.467V16.968H12.174Z" fill="currentColor" stroke="none"/></svg></span><span class="n">Sharp</span><span class="m"><span class="pro">PRO</span></span></a></li>
-        <li><a class="st" href="#styles" data-style="filled" aria-label="Filled, Pro style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.242 3.996L3.116 10.314Q3.012 10.407 2.954 10.534Q2.897 10.661 2.897 10.801Q2.897 10.815 2.898 10.829Q2.903 10.941 2.945 11.044Q2.987 11.148 3.061 11.232Q3.147 11.329 3.263 11.385Q3.379 11.442 3.508 11.45Q3.528 11.451 3.547 11.451Q3.559 11.451 3.571 11.45Q3.684 11.446 3.789 11.404Q3.894 11.362 3.978 11.287L3.979 11.287L4.558 10.773L4.558 17.312Q4.558 18.824 5.627 19.893Q6.696 20.962 8.208 20.962L15.792 20.962Q17.304 20.962 18.373 19.893Q19.442 18.824 19.442 17.312L19.442 10.773L20.021 11.287L20.022 11.287Q20.111 11.366 20.222 11.408Q20.334 11.451 20.453 11.451L20.457 11.451Q20.474 11.451 20.492 11.45Q20.621 11.442 20.737 11.385Q20.854 11.329 20.939 11.232Q21.018 11.143 21.061 11.031Q21.103 10.92 21.103 10.801Q21.103 10.781 21.102 10.762Q21.094 10.633 21.037 10.516Q20.981 10.4 20.884 10.314L13.758 3.996Q13.006 3.329 12 3.329Q10.994 3.329 10.242 3.996ZM13.54 14.035C12.69 14.035 12 14.724 12 15.575C12 16.425 12.69 17.115 13.54 17.115L14.1 17.115C14.951 17.115 15.64 16.425 15.64 15.575C15.64 14.724 14.951 14.035 14.1 14.035L13.54 14.035Z" fill="currentColor" fill-rule="evenodd"/></svg></span><span class="n">Filled</span><span class="m"><span class="pro">PRO</span></span></a></li>
-        <li><a class="st" href="#styles" data-style="glass" aria-label="Glass, Pro style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="mg-general-home-body" x1="2.9" y1="3.33" x2="21.1" y2="21.54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5AB6FF" stop-opacity="0.9"/><stop offset="0.5" stop-color="#4A86FF" stop-opacity="0.94"/><stop offset="1" stop-color="#6448F6" stop-opacity="1"/></linearGradient><radialGradient id="mg-general-home-shine0" cx="8.09" cy="5.97" r="11.46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient><filter id="mg-general-home-haze" x="-2" y="-2" width="28" height="28" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0.45"/></filter><linearGradient id="mg-general-home-edge" x1="2.9" y1="3.33" x2="21.1" y2="21.54" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.3"/></linearGradient><clipPath id="mg-general-home-clip"><path d="M10.24 4l-7.12 6.31q-.11.1-.17.22-.05.13-.05.27 0 .02 0 .03 0 .11.05.21.04.11.11.19.09.1.2.16.12.05.25.06.02 0 .04 0 .01 0 .02 0 .11 0 .22-.05.1-.04.19-.11l.58-.52v6.54q0 1.51 1.07 2.58 1.07 1.07 2.58 1.07h7.58q1.51 0 2.58-1.07 1.07-1.07 1.07-2.58v-6.54l.58.52q.09.08.2.12.11.04.23.04h.01q.01 0 .03 0 .13-.01.25-.06.11-.06.2-.16.08-.09.12-.2.04-.11.04-.23 0-.02 0-.04-.01-.13-.06-.24-.06-.12-.16-.21l-7.12-6.31q-.75-.67-1.76-.67-1.01 0-1.76.67zm3.3 10.04c-.85 0-1.54.68-1.54 1.54 0 .85.69 1.53 1.54 1.53h.56c.85 0 1.54-.68 1.54-1.53 0-.86-.69-1.54-1.54-1.54h-.56z" clip-rule="evenodd"/></clipPath><filter id="mg-general-home-shadow" x="-2" y="-2" width="28" height="29" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0.8"/></filter></defs>
-  <g filter="url(#mg-general-home-shadow)" opacity="0.3"><path d="M10.24 4l-7.12 6.31q-.11.1-.17.22-.05.13-.05.27 0 .02 0 .03 0 .11.05.21.04.11.11.19.09.1.2.16.12.05.25.06.02 0 .04 0 .01 0 .02 0 .11 0 .22-.05.1-.04.19-.11l.58-.52v6.54q0 1.51 1.07 2.58 1.07 1.07 2.58 1.07h7.58q1.51 0 2.58-1.07 1.07-1.07 1.07-2.58v-6.54l.58.52q.09.08.2.12.11.04.23.04h.01q.01 0 .03 0 .13-.01.25-.06.11-.06.2-.16.08-.09.12-.2.04-.11.04-.23 0-.02 0-.04-.01-.13-.06-.24-.06-.12-.16-.21l-7.12-6.31q-.75-.67-1.76-.67-1.01 0-1.76.67zm3.3 10.04c-.85 0-1.54.68-1.54 1.54 0 .85.69 1.53 1.54 1.53h.56c.85 0 1.54-.68 1.54-1.53 0-.86-.69-1.54-1.54-1.54h-.56z" fill-rule="evenodd" fill="#4A35D6" transform="translate(0 0.9)"/></g>
-  <path d="M10.24 4l-7.12 6.31q-.11.1-.17.22-.05.13-.05.27 0 .02 0 .03 0 .11.05.21.04.11.11.19.09.1.2.16.12.05.25.06.02 0 .04 0 .01 0 .02 0 .11 0 .22-.05.1-.04.19-.11l.58-.52v6.54q0 1.51 1.07 2.58 1.07 1.07 2.58 1.07h7.58q1.51 0 2.58-1.07 1.07-1.07 1.07-2.58v-6.54l.58.52q.09.08.2.12.11.04.23.04h.01q.01 0 .03 0 .13-.01.25-.06.11-.06.2-.16.08-.09.12-.2.04-.11.04-.23 0-.02 0-.04-.01-.13-.06-.24-.06-.12-.16-.21l-7.12-6.31q-.75-.67-1.76-.67-1.01 0-1.76.67zm3.3 10.04c-.85 0-1.54.68-1.54 1.54 0 .85.69 1.53 1.54 1.53h.56c.85 0 1.54-.68 1.54-1.53 0-.86-.69-1.54-1.54-1.54h-.56z" fill-rule="evenodd" fill="url(#mg-general-home-body)"/>
-  <g clip-path="url(#mg-general-home-clip)"><g filter="url(#mg-general-home-haze)"><path d="M4.49 10.7q.03.04.07.07v6.54q0 1.51 1.07 2.58 1.07 1.07 2.58 1.07h7.58q1.51 0 2.58-1.07 1.07-1.07 1.07-2.58v-6.54q.04-.04.08-.08.04-.05.08-.1.03-.04.06-.09.03-.06.05-.11.03-.05.04-.11.02-.06.03-.11.02-.06.02-.12.01-.06.01-.12 0-.06 0-.11 0-.06-.01-.12-.01-.06-.03-.12-.02-.05-.04-.11-.02-.05-.05-.11-.02-.05-.05-.1-.03-.05-.07-.09-.04-.05-.08-.09-.03-.04-.07-.07l-5.65-5.01q-.75-.67-1.76-.67-1.01 0-1.76.67l-5.65 5.01q-.18.16-.28.37-.11.21-.12.45-.02.24.06.47.08.22.24.4zm7.96 3.78q.45-.44 1.09-.44h.56.01q.63 0 1.08.44 0 0 0 .01.45.45.45 1.09 0 .63-.45 1.08 0 .01 0 .01-.45.44-1.09.44h-.56q-.64 0-1.09-.44 0 0 0-.01-.45-.45-.45-1.08 0-.64.45-1.09 0-.01 0-.01z" fill-rule="evenodd" fill="url(#mg-general-home-shine0)"/></g></g>
-  <path d="M10.24 4l-7.12 6.31q-.11.1-.17.22-.05.13-.05.27 0 .02 0 .03 0 .11.05.21.04.11.11.19.04.05.09.08-.03-.08-.03-.16 0-.01 0-.03 0-.14.05-.27.06-.12.17-.22l7.12-6.31q.75-.67 1.76-.67 1.01 0 1.76.67l7.09 6.29q-.01-.05-.03-.09-.06-.12-.16-.21l-7.12-6.31q-.75-.67-1.76-.67-1.01 0-1.76.67zm-4.95 15.5q-.51-.83-.51-1.87v-6.54l-.22.2v6.02q0 1.25.73 2.19zm7.1-2.9c.26.5.77.83 1.37.83h.56c.85 0 1.54-.68 1.54-1.53 0-.4-.15-.76-.39-1.03.11.21.17.45.17.71 0 .85-.69 1.53-1.54 1.53h-.56c-.46 0-.87-.19-1.15-.51z" fill-rule="evenodd" fill="url(#mg-general-home-edge)"/>
-  <path d="M10.24 4l-7.12 6.31q-.11.1-.17.22-.05.13-.05.27 0 .02 0 .03 0 .11.05.21.04.11.11.19.09.1.2.16.12.05.25.06.02 0 .04 0 .01 0 .02 0 .11 0 .22-.05.1-.04.19-.11l.58-.52v6.54q0 1.51 1.07 2.58 1.07 1.07 2.58 1.07h7.58q1.51 0 2.58-1.07 1.07-1.07 1.07-2.58v-6.54l.58.52q.09.08.2.12.11.04.23.04h.01q.01 0 .03 0 .13-.01.25-.06.11-.06.2-.16.08-.09.12-.2.04-.11.04-.23 0-.02 0-.04-.01-.13-.06-.24-.06-.12-.16-.21l-7.12-6.31q-.75-.67-1.76-.67-1.01 0-1.76.67zm3.3 10.04c-.85 0-1.54.68-1.54 1.54 0 .85.69 1.53 1.54 1.53h.56c.85 0 1.54-.68 1.54-1.53 0-.86-.69-1.54-1.54-1.54h-.56z" fill-rule="evenodd" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="0.5" clip-path="url(#mg-general-home-clip)"/></svg></span><span class="n">Glass</span><span class="m"><span class="pro">PRO</span></span></a></li>
-        <li><a class="st" href="#styles" data-style="animated" aria-label="Animated, Pro style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><style>@keyframes m-home-roof{0%,60%,100%{transform:translateY(0)}20%{transform:translateY(-1.6px)}40%{transform:translateY(.3px)}}.m-home-0{animation:m-home-roof 1.8s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.m-home-0{animation:none}}</style>
-  <path d="M5.20814 9.34766V17.312C5.20814 18.9688 6.55128 20.312 8.20813 20.312H15.7919C17.4488 20.312 18.7919 18.9688 18.7919 17.312V9.34766" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <g class="m-home-0">
-    <path d="M3.54712 10.8007L10.6731 4.48219C11.4303 3.8108 12.5697 3.8108 13.3269 4.48219L20.4529 10.8007" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-  <path d="M12 15.5748C12 14.7243 12.6895 14.0348 13.5401 14.0348H14.1001C14.9506 14.0348 15.6401 14.7243 15.6401 15.5748C15.6401 16.4254 14.9506 17.1149 14.1001 17.1149H13.54C12.6895 17.1149 12 16.4254 12 15.5748Z" fill="currentColor" stroke="none"/></svg></span><span class="n">Animated</span><span class="m"><span class="pro">PRO</span></span></a></li>
-      </ul>
+      <p class="lead">Outline and Duotone are free forever under MIT. Pro adds six more styles and 8,326 more icons, drawn on the same 24 × 24 grid.</p>
     </header>
 
     <div class="plans">
-      <div class="plan plan-pro" id="pro">
-        <div class="plan-top"><span class="plan-name"><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M10.52 3.541c.281-.568.846-.92 1.48-.92.634 0 1.199.352 1.48.92l1.894 3.839 4.237.615c.627.092 1.136.521 1.332 1.123.195.603.036 1.25-.418 1.692l-3.065 2.988.723 4.219c.107.625-.143 1.242-.656 1.614-.513.373-1.177.42-1.738.126l-3.789-1.992-3.789 1.992c-.561.294-1.225.247-1.738-.126-.512-.372-.763-.989-.656-1.614l.724-4.219-3.066-2.988c-.454-.442-.613-1.089-.417-1.692.195-.602.705-1.031 1.331-1.123l4.237-.615 1.894-3.839zm1.166.575-2.046 4.146c-.093.19-.279.325-.489.355l-4.575.665c-.14.02-.238.103-.282.238-.044.136-.013.26.088.359l3.311 3.227c.151.148.222.366.187.575l-.782 4.556c-.024.14.024.259.139.342.116.084.243.093.369.027l4.092-2.151c.187-.099.417-.099.605 0l4.091 2.151c.126.066.254.057.369-.027.115-.083.163-.202.139-.342l-.781-4.556c-.036-.209.035-.427.186-.575l3.311-3.227c.102-.099.132-.223.088-.359-.044-.135-.141-.218-.282-.238l-4.575-.665c-.21-.03-.395-.165-.489-.355l-2.046-4.146c-.063-.127-.172-.195-.314-.195-.142 0-.251.068-.314.195z" fill="currentColor" fill-rule="evenodd"/></svg>Pro</span><span class="tag">Pay once</span></div>
-        <div class="price">
-          <b id="pro-price">$29</b>
-        </div>
-        <p class="sub" id="pro-sub">One payment, yours to keep</p>
-        <div class="seat-row">
-          <span class="note">One person · No subscription</span>
-        </div>
+      <article class="plan plan-pro" id="pro" aria-labelledby="pro-title">
+        <div class="plan-top"><h2 class="plan-name" id="pro-title">Pro</h2><span class="tag">Lifetime</span></div>
+        <p class="plan-desc">The complete icon library for one person.</p>
+        <div class="price"><b id="pro-price">$29</b><span class="sub" id="pro-sub">One payment, yours to keep</span></div>
         <div class="cta">
           <div class="buy" data-hide-pro>
             <a href="https://buy.polar.sh/polar_cl_q1mr0sJ5SrWwjHDULEIcYpqVicPmC4nyfxh8j0HNACB" data-polar-checkout data-polar-checkout-theme="dark" target="_blank" rel="noopener" class="pill" id="get-pro">Get Pro</a>
@@ -374,40 +331,47 @@ details p a { color: var(--ink); }
           <div id="have-pro" hidden><span>You have Pro.</span><a class="pill" href="./#stroke">Browse Pro icons</a></div>
         </div>
         <hr class="rule">
-        <ul class="chips" aria-label="Pro styles"><li>Stroke</li><li>Stroke Duotone</li><li>Sharp</li><li>Filled</li><li>Glass</li><li>Animated</li></ul>
         <ul class="checks">
-          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>Everything in Free</span></li>
-          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>10,114 icons in all</span></li>
-          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>Live strokes, any weight</span></li>
+          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>11,398 icons, including everything in Free</span></li>
+          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>Stroke, Stroke Duotone, Sharp, Filled, Glass and Animated</span></li>
+          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>Live strokes, adjustable to any weight</span></li>
           <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>New icons as they ship</span></li>
-          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>Pay once, keep it for good</span></li>
         </ul>
-      </div>
+      </article>
 
-      <div class="plan plan-free">
-        <div class="plan-top"><span class="plan-name"><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M16.276 7.214c0 .703-.157 1.402-.494 2.021-.338.622-.849 1.169-1.435 1.563-.58.39-1.251.617-1.946.676-.696.059-1.41-.032-2.056-.302-.655-.274-1.229-.728-1.679-1.276-.437-.53-.738-1.16-.865-1.836-.132-.694-.101-1.441.104-2.119.202-.665.581-1.26 1.071-1.751.864-.863 1.929-1.281 3.149-1.251.524.014 1.046.115 1.53.318.485.203.924.504 1.302.868.871.838 1.319 1.88 1.319 3.089zm-1.3 0c0-.814-.296-1.529-.871-2.104-.576-.576-1.291-.872-2.105-.872-.814 0-1.529.296-2.104.872-.576.575-.872 1.29-.872 2.104 0 .814.296 1.529.872 2.105.575.575 1.29.872 2.104.872.814 0 1.529-.297 2.105-.872.575-.576.871-1.291.871-2.105zm-6.415 5.471h6.878c.618 0 1.236.109 1.808.348 1.226.512 2.263 1.633 2.659 2.903.241.773.294 1.712.054 2.491-.221.717-.695 1.341-1.294 1.788-.609.455-1.319.671-2.077.671h-9.178c-.758 0-1.468-.216-2.077-.671-.599-.447-1.073-1.071-1.294-1.788-.24-.779-.187-1.718.054-2.491.396-1.27 1.433-2.391 2.659-2.903.572-.239 1.19-.348 1.808-.348zm-1.15 6.901h9.178c.491 0 .956-.147 1.345-.449.376-.292.669-.694.798-1.154.145-.516.089-1.151-.07-1.659-.216-.686-.675-1.285-1.253-1.71-.579-.426-1.253-.629-1.97-.629h-6.878c-.728 0-1.41.209-1.994.647-.566.424-1.016 1.015-1.229 1.692-.159.508-.215 1.143-.07 1.659.132.469.434.879.822 1.172.384.29.841.431 1.321.431z" fill="currentColor" fill-rule="evenodd"/></svg>Free</span></div>
-        <div class="price"><b>$0</b></div>
-        <p class="sub">Forever</p>
-        <div class="seat-row"><span class="note">No account needed</span></div>
+      <article class="plan plan-free" aria-labelledby="free-title">
+        <div class="plan-top"><h2 class="plan-name" id="free-title">Free</h2></div>
+        <p class="plan-desc">Open-source icons. No account needed.</p>
+        <div class="price"><b>$0</b><span class="sub">Free forever</span></div>
         <div class="cta">
           <a class="pill pill-white" href="./#icons">Browse free icons</a>
           <p class="reassure"><a href="https://github.com/nazmijavier/meya-icons" target="_blank" rel="noopener">MIT licensed</a> · Commercial use OK</p>
         </div>
         <hr class="rule">
-        <ul class="chips" aria-label="Free styles"><li>Outline</li><li>Duotone</li><li>Cursors</li><li>Flags</li></ul>
         <ul class="checks">
-          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>3,072 icons</span></li>
+          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>3,072 free icons</span></li>
+          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>Outline, Duotone, Cursors and Flags</span></li>
           <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span>Copy as SVG or React</span></li>
-          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span><a href="https://www.npmjs.com/package/meya-icons" target="_blank" rel="noopener">npm package</a></span></li>
-          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span><a href="https://www.figma.com/community/plugin/1685393903679180914" target="_blank" rel="noopener">Figma plugin</a></span></li>
+          <li><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg><span><a href="https://www.npmjs.com/package/meya-icons" target="_blank" rel="noopener">npm package</a> and <a href="https://www.figma.com/community/plugin/1685393903679180914" target="_blank" rel="noopener">Figma plugin</a></span></li>
         </ul>
-      </div>
+      </article>
     </div>
-
 
     <section id="styles" aria-labelledby="styles-title">
       <h2 class="center" id="styles-title">See every style before you buy</h2>
       <p class="lede">The same twelve icons in all eight styles. Outline and Duotone are yours to copy now; Pro styles show as previews until you buy.</p>
+      <ul class="strip" aria-label="The same icon in all eight styles">
+        <li><a class="st" href="#styles" data-style="outline" aria-label="Outline, free style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.116 10.314l7.126-6.318c.497-.441 1.094-.667 1.758-.667.664 0 1.261.226 1.758.667l7.126 6.318c.275.244.292.674.036.938-.24.249-.639.265-.898.035l-.58-.514v6.539c0 1.002-.361 1.872-1.069 2.581-.709.709-1.579 1.069-2.581 1.069h-7.584c-1.002 0-1.872-.36-2.581-1.069-.708-.709-1.069-1.579-1.069-2.581v-6.539l-.58.514c-.267.237-.68.212-.917-.055-.237-.267-.212-.681.055-.918zm9.78-5.345 5.246 4.651v7.692c0 .643-.234 1.207-.688 1.662-.455.454-1.02.688-1.662.688h-7.584c-.642 0-1.207-.234-1.662-.688-.454-.455-.688-1.019-.688-1.662v-7.692l5.246-4.651c.514-.455 1.278-.455 1.792 0zm.644 9.066h.56c.849 0 1.54.691 1.54 1.54 0 .849-.691 1.54-1.54 1.54h-.56c-.849 0-1.54-.691-1.54-1.54 0-.849.691-1.54 1.54-1.54z" fill="currentColor" fill-rule="evenodd"/></svg></span><span class="n">Outline</span><span class="m">Free</span></a></li>
+        <li><a class="st" href="#styles" data-style="duotone" aria-label="Duotone, free style: show it below"><span class="t"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.116 10.314l7.126-6.318c.497-.441 1.094-.667 1.758-.667.664 0 1.261.226 1.758.667l7.126 6.318c.275.244.292.674.036.938-.24.249-.639.265-.898.035l-.58-.514v6.539c0 1.002-.361 1.872-1.069 2.581-.709.709-1.579 1.069-2.581 1.069h-7.584c-1.002 0-1.872-.36-2.581-1.069-.708-.709-1.069-1.579-1.069-2.581v-6.539l-.58.514c-.267.237-.68.212-.917-.055-.237-.267-.212-.681.055-.918zm9.78-5.345 5.246 4.651v7.692c0 .643-.234 1.207-.688 1.662-.455.454-1.02.688-1.662.688h-7.584c-.642 0-1.207-.234-1.662-.688-.454-.455-.688-1.019-.688-1.662v-7.692l5.246-4.651c.514-.455 1.278-.455 1.792 0z" fill="currentColor" fill-rule="evenodd"/>
+  <path d="M13.54 14.035h.56c.849 0 1.54.691 1.54 1.54 0 .849-.691 1.54-1.54 1.54h-.56c-.849 0-1.54-.691-1.54-1.54 0-.849.691-1.54 1.54-1.54z" fill="currentColor" fill-opacity="0.3" fill-rule="evenodd"/></svg></span><span class="n">Duotone</span><span class="m">Free</span></a></li>
+        <li class="sep" aria-hidden="true"></li>
+        <li><a class="st" href="#styles" data-style="stroke" aria-label="Stroke, Pro style: show it below"><span class="t"><img width="28" height="28" src="pro/stroke/general/home.webp" alt=""></span><span class="n">Stroke</span><span class="m"><span class="pro">PRO</span></span></a></li>
+        <li><a class="st" href="#styles" data-style="stroke-duotone" aria-label="Stroke Duotone, Pro style: show it below"><span class="t"><img width="28" height="28" src="pro/stroke-duotone/general/home.webp" alt=""></span><span class="n">Stroke Duotone</span><span class="m"><span class="pro">PRO</span></span></a></li>
+        <li><a class="st" href="#styles" data-style="sharp" aria-label="Sharp, Pro style: show it below"><span class="t"><img width="28" height="28" src="pro/sharp/general/home.webp" alt=""></span><span class="n">Sharp</span><span class="m"><span class="pro">PRO</span></span></a></li>
+        <li><a class="st" href="#styles" data-style="filled" aria-label="Filled, Pro style: show it below"><span class="t"><img width="28" height="28" src="pro/filled/general/home.webp" alt=""></span><span class="n">Filled</span><span class="m"><span class="pro">PRO</span></span></a></li>
+        <li><a class="st" href="#styles" data-style="glass" aria-label="Glass, Pro style: show it below"><span class="t"><img width="28" height="28" src="pro/glass/general/home.webp" alt=""></span><span class="n">Glass</span><span class="m"><span class="pro">PRO</span></span></a></li>
+        <li><a class="st" href="#styles" data-style="animated" aria-label="Animated, Pro style: show it below"><span class="t"><img width="28" height="28" src="pro/animated/general/home.webp" alt=""></span><span class="n">Animated</span><span class="m"><span class="pro">PRO</span></span></a></li>
+      </ul>
       <div class="gallery">
         <div class="tabs" role="tablist" aria-orientation="vertical" aria-label="Styles">
           <p class="grp">Free</p>
@@ -418,8 +382,8 @@ details p a { color: var(--ink); }
           <button type="button" role="tab" class="gt" id="tab-stroke-duotone" data-style="stroke-duotone" data-label="Stroke Duotone" data-count="1,386" data-look="Live strokes with a 30% tint fill, thinner or bolder" data-href="./#stroke-duotone" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Stroke Duotone<span class="pro">PRO</span></span><span class="ct">1,386</span></button>
           <button type="button" role="tab" class="gt" id="tab-sharp" data-style="sharp" data-label="Sharp" data-count="1,388" data-look="Strokes with square caps and mitered corners" data-href="./#sharp" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Sharp<span class="pro">PRO</span></span><span class="ct">1,388</span></button>
           <button type="button" role="tab" class="gt" id="tab-filled" data-style="filled" data-label="Filled" data-count="1,388" data-look="Solid shapes for active and selected states" data-href="./#filled" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Filled<span class="pro">PRO</span></span><span class="ct">1,388</span></button>
-          <button type="button" role="tab" class="gt" id="tab-glass" data-style="glass" data-label="Glass" data-count="1,388" data-look="Glossy glass in a blue-to-violet gradient" data-href="./#glass" aria-controls="g-panel" aria-selected="true" tabindex="0"><span class="nm">Glass<span class="pro">PRO</span></span><span class="ct">1,388</span></button>
-          <button type="button" role="tab" class="gt" id="tab-animated" data-style="animated" data-label="Animated" data-count="104" data-look="Icons that move, each with its own motion, as animated SVG" data-href="./#animated" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Animated<span class="pro">PRO</span></span><span class="ct">104</span></button>
+          <button type="button" role="tab" class="gt" id="tab-glass" data-style="glass" data-label="Glass" data-count="1,388" data-look="Monochrome glass with silver highlights and graphite shadows" data-href="./#glass" aria-controls="g-panel" aria-selected="true" tabindex="0"><span class="nm">Glass<span class="pro">PRO</span></span><span class="ct">1,388</span></button>
+          <button type="button" role="tab" class="gt" id="tab-animated" data-style="animated" data-label="Animated" data-count="1,388" data-look="Icons that move, each with its own motion, as animated SVG" data-href="./#animated" aria-controls="g-panel" aria-selected="false" tabindex="-1"><span class="nm">Animated<span class="pro">PRO</span></span><span class="ct">1,388</span></button>
         </div>
         <div>
           <ul class="g-grid" id="g-panel" role="tabpanel" data-style="glass" aria-labelledby="tab-glass">
@@ -463,7 +427,7 @@ details p a { color: var(--ink); }
   <path d="M12.868 21.073h-1.735c-.675 0-1.227-.552-1.227-1.226 0-.675.552-1.227 1.227-1.227h1.735c.674 0 1.227.552 1.227 1.227 0 .674-.553 1.226-1.227 1.226z" fill="currentColor" fill-opacity="0.3" fill-rule="evenodd"/>
   <path d="M12.65 2.927v1.885c0 .357-.292.65-.65.65-.357 0-.649-.293-.649-.65v-1.885c0-.357.292-.65.649-.65.358 0 .65.293.65.65zm.218 18.796h-1.735c-.514 0-.965-.186-1.328-.549-.362-.363-.549-.814-.549-1.327 0-.514.187-.965.549-1.327.363-.363.814-.55 1.328-.55h1.735c.513 0 .964.187 1.327.55.363.362.55.813.55 1.327 0 .513-.187.964-.55 1.327-.363.363-.814.549-1.327.549zm0-1.299c.319 0 .577-.258.577-.577 0-.319-.258-.577-.577-.577h-1.735c-.319 0-.577.258-.577.577 0 .319.257.577.577.577z" fill="currentColor" fill-rule="evenodd"/></svg></span><span class="g-pv" style="--u:url(pro/glass/alerts-feedback/notification.webp)"></span><span class="g-still" aria-hidden="true"></span><span class="vh">Notification</span></li>
           </ul>
-          <div class="g-cap" aria-live="polite"><span><b id="g-name">Glass</b> · <span class="look" id="g-look">Glossy glass in a blue-to-violet gradient</span></span><a id="g-link" href="./#glass">Browse all 1,388 Glass icons →</a></div>
+          <div class="g-cap" aria-live="polite"><span><b id="g-name">Glass</b> · <span class="look" id="g-look">Monochrome glass with silver highlights and graphite shadows</span></span><a id="g-link" href="./#glass">Preview Glass icons →</a></div>
           <p class="g-note" id="g-note">Preview only. With Pro, copy it as SVG or React. Previews are watermarked.</p>
         </div>
       </div>
@@ -478,7 +442,7 @@ details p a { color: var(--ink); }
           <div role="columnheader" class="cmp-plan cmp-pro"><b>Pro</b><span>$29 once</span><a href="https://buy.polar.sh/polar_cl_q1mr0sJ5SrWwjHDULEIcYpqVicPmC4nyfxh8j0HNACB" data-polar-checkout data-polar-checkout-theme="dark" target="_blank" rel="noopener" class="pill" id="get-pro-cmp" data-hide-pro>Get Pro</a></div>
         </div>
         <div class="cmp-row" role="row"><div role="rowheader">Styles</div><div role="cell" class="txt">Outline, Duotone</div><div role="cell" class="cmp-pro txt">All eight</div></div>
-        <div class="cmp-row" role="row"><div role="rowheader">Icons<small>Cursors and flags in both</small></div><div role="cell" class="txt">3,072</div><div role="cell" class="cmp-pro txt">10,114</div></div>
+        <div class="cmp-row" role="row"><div role="rowheader">Icons<small>Cursors and flags in both</small></div><div role="cell" class="txt">3,072</div><div role="cell" class="cmp-pro txt">11,398</div></div>
         <div class="cmp-row" role="row"><div role="rowheader">Line weight<small>Stroke, Stroke Duotone and Sharp</small></div><div role="cell" class="txt">Fixed 1.3&nbsp;px</div><div role="cell" class="cmp-pro txt">Adjustable</div></div>
         <div class="cmp-row" role="row"><div role="rowheader">Copy as SVG or React from the site</div><div role="cell"><span class="yes" aria-label="Included"><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg></span></div><div role="cell" class="cmp-pro"><span class="yes" aria-label="Included"><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg></span></div></div>
         <div class="cmp-row" role="row"><div role="rowheader">npm package and Figma plugin<small>They carry Outline and Duotone</small></div><div role="cell"><span class="yes" aria-label="Included"><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg></span></div><div role="cell" class="cmp-pro"><span class="yes" aria-label="Included"><svg class="ic ui" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M6.803 11.223l3.523 3.522 6.871-6.871c.26-.26.689-.251.938.02.234.256.226.655-.019.9l-7.33 7.33c-.253.252-.667.252-.92 0l-3.982-3.982c-.253-.253-.252-.666 0-.919.252-.253.667-.253.919 0z" fill="currentColor" fill-rule="evenodd"/></svg></span></div></div>
@@ -776,7 +740,7 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
     const free = tab.hasAttribute("data-free");
     $("#g-name").textContent = tab.dataset.label;
     $("#g-look").textContent = tab.dataset.look;
-    $("#g-link").textContent = `Browse all ${tab.dataset.count} ${tab.dataset.label} icons →`;
+    $("#g-link").textContent = free || window.meyaAuth?.state.signedIn ? `Browse all ${tab.dataset.count} ${tab.dataset.label} icons →` : `Preview ${tab.dataset.label} icons →`;
     $("#g-link").href = tab.dataset.href;
     $("#g-note").textContent = free ? "Free under MIT. Copy it now as SVG or React."
       : "Preview only. With Pro, copy it as SVG or React." + (id === "glass" ? " Previews are watermarked." : "") + (id === "animated" && reduced ? " Motion is paused because your device asks for less motion." : "");

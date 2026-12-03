@@ -19,7 +19,7 @@ export const STYLES = [
   { id: "stroke-duotone", label: "Stroke Duotone", stroke: true, round: true, pro: true, showcase: true, look: "Live strokes with a 30% tint fill, thinner or bolder" },
   { id: "sharp", label: "Sharp", stroke: true, round: false, pro: true, showcase: true, look: "Strokes with square caps and mitered corners" },
   { id: "filled", label: "Filled", stroke: false, round: false, pro: true, showcase: true, look: "Solid shapes for active and selected states" },
-  { id: "glass", label: "Glass", stroke: false, round: false, pro: true, showcase: true, color: true, look: "Glossy glass in a blue-to-violet gradient" },
+  { id: "glass", label: "Glass", stroke: false, round: false, pro: true, showcase: true, color: true, look: "Monochrome glass with silver highlights and graphite shadows" },
   { id: "animated", label: "Animated", stroke: true, round: true, pro: true, showcase: true, animated: true, look: "Icons that move, each with its own motion, as animated SVG" },
   { id: "pixel", label: "Pixel", stroke: false, round: false, pro: true, look: "Solid cells on a 12 × 12 grid, made with the Pixel Lab" },
   { id: "3d", label: "3D", stroke: false, round: false, pro: true, look: "Rendered 3D icons with depth and soft light" },

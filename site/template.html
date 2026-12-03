@@ -209,6 +209,8 @@ main.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 28px
 .section-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 14px; }
 .section-head h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
 .section-head span { font-size: 14px; color: var(--steel); font-variant-numeric: tabular-nums; }
+.pro-selection { margin: 12px 0 22px; color: var(--slate); font-size: 14px; }
+.pro-selection a { margin-inline-start: 6px; color: var(--ink); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
 .tile {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
@@ -436,6 +438,7 @@ __BANNER__
 
 <main class="wrap">
   <div>
+    <p class="pro-selection" id="pro-selection" hidden><span></span> <a href="pricing#pro">Get Pro</a></p>
     <div id="sections"></div>
     <div class="empty" id="empty" hidden>
       <h3>No icons match “<span id="empty-q"></span>”</h3>
@@ -509,6 +512,16 @@ __FOOTER__
   // it copies, previews and takes the stroke slider like a free icon. Signed out, Pro styles stay image previews.
   const auth = window.meyaAuth;
   const proOn = () => !!(auth && auth.state.signedIn);
+  const samples = new Set(window.MEYA.samples);
+  const sample = (icon) => samples.has(icon.c + "/" + icon.n);
+  const available = (icon, st) => !!icon.v[st.id] && (!st.locked || proOn() || sample(icon));
+  const countIn = (cat, st) => st.locked && !proOn()
+    ? icons.filter(ic => ic.c === cat.id && available(ic, st)).length : cat.counts[st.id];
+  function previewUrl(style, asset, icon) {
+    if (proOn()) return `/api/pro?style=${style}&asset=${asset}${icon ? "&icon=" + icon.c + "/" + icon.n : ""}`;
+    if (asset === "sprite") return `pro/${style}.webp`;
+    return `pro/${style}/${icon.c}/${icon.n}${asset === "tile" ? ".tile" : ""}.webp`;
+  }
   const proKey = (icon, style = state.style) => `${style}/${icon.c}/${icon.n}`;
   const proBodies = new Map(), proBusy = new Set(), proFailed = new Map();
   // lines take the page's stroke width, as in the free sets
@@ -536,11 +549,12 @@ __FOOTER__
   // An animated icon keeps its reduced-motion rule in what is copied; on the page the Pause button governs motion.
   const REDUCE = /@media \(prefers-reduced-motion:reduce\)\{[^{}]*\{animation:none\}\}/g;
   const glyph = (icon) => {
+    if (!available(icon, styleOf(state.style))) return '<span class="lk" aria-hidden="true"></span>';
     if (simulates(styleOf(state.style)) && simSrc(icon)) return sim(simSrc(icon));
     const b = body(icon);
     if (b[0] !== "@") return inner({ b: b.replace(REDUCE, "") });
     const st = styleOf(state.style), n = +b.slice(1), cols = st.cols;
-    const anim = st.animated ? `;--lk-a:url(pro/${st.id}/${icon.c}/${icon.n}.tile.webp)` : "";
+    const anim = st.animated ? `;--lk-a:url(${previewUrl(st.id, "tile", icon)})` : "";
     return `<span class="lk${st.color ? " lk-c" : ""}${st.animated ? " lk-a" : ""}" style="--x:${n % cols};--y:${Math.floor(n / cols)}${anim}" aria-hidden="true"></span>`;
   };
   const title = (n) => n.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
@@ -647,7 +661,7 @@ __FOOTER__
 
   function filter() {
     const q = state.q.trim();
-    const inView = (ic) => !!ic.v[state.style] && (state.cat === "all" || ic.c === state.cat);
+    const inView = (ic) => available(ic, styleOf(state.style)) && (state.cat === "all" || ic.c === state.cat);
     const found = searchFor(q, icons.filter(inView));
     let total = 0;
     for (const t of tiles) {
@@ -658,7 +672,7 @@ __FOOTER__
     for (const s of sections) {
       const n = s.querySelectorAll(".tile:not(.spon-tile):not([hidden])").length;
       const cat = categories.find((c) => c.id === s.dataset.cat);
-      const all = cat.counts[state.style];
+      const all = countIn(cat, styleOf(state.style));
       s.hidden = n === 0;
       s.querySelector("[data-count]").textContent = n === all ? n : `${n} of ${all}`;
     }
@@ -668,7 +682,7 @@ __FOOTER__
       $("#empty-q").textContent = state.q;
       // Matches in another tab (a flag searched from Outline, say) come first.
       const elsewhere = styles.filter((st) => st.count && st.id !== state.style).map((st) => {
-        const pool = icons.filter((ic) => ic.v[st.id]);
+        const pool = icons.filter((ic) => available(ic, st));
         return [st, pool.filter(searchFor(q, pool)).length];
       }).filter(([, n]) => n);
       $("#empty-hint").textContent = elsewhere.length ? "Found in another tab:" : "Try a shorter word, or one of these:";
@@ -709,8 +723,10 @@ __FOOTER__
   const root = document.documentElement;
   const countChips = () => chips.querySelectorAll(".tab").forEach((b) => {
     const c = categories.find((x) => x.id === b.dataset.cat);
-    b.querySelector("small").textContent = c ? c.counts[state.style] : categories.reduce((n, x) => n + x.counts[state.style], 0);
-    b.hidden = !!c && !c.counts[state.style];
+    const st = styleOf(state.style);
+    const n = c ? countIn(c, st) : categories.reduce((sum, cat) => sum + countIn(cat, st), 0);
+    b.querySelector("small").textContent = n;
+    b.hidden = !!c && !n;
   });
   const badge = (st) => (st.pro ? '<span class="pro">PRO</span>' : "");
   $("#styles").innerHTML = styles.map((st, k) => (st.set && !styles[k - 1].set ? '<span class="seg-sep" aria-hidden="true"></span>' : "") + (st.count
@@ -762,16 +778,25 @@ __FOOTER__
     const b = e.target.closest("[data-style]"); if (!b || b.dataset.style === state.style) return;
     state.style = b.dataset.style;
     $("#styles").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    refreshLibrary();
+  });
+  function refreshLibrary() {
     const st = styleOf(state.style);
-    sectionsEl.style.setProperty("--lk", st.locked ? `url(pro/${st.id}.webp)` : "none");
+    sectionsEl.style.setProperty("--lk", st.locked ? `url(${previewUrl(st.id, "sprite")})` : "none");
     sectionsEl.style.setProperty("--lk-cols", st.cols || 1);
     for (const t of tiles) t.querySelector("svg, .lk").outerHTML = glyph(icons[t.dataset.i]);
     countChips();
-    if (state.cat !== "all" && !categories.find((c) => c.id === state.cat).counts[state.style]) setCat("all", false); else filter();
+    if (state.cat !== "all" && !countIn(categories.find((c) => c.id === state.cat), st)) setCat("all", false); else filter();
     syncStroke(st);
     motionBtn.hidden = !st.animated;
-    if (state.current && !state.current.v[state.style]) closeSheet(); else refreshSheet();
-  });
+    const selection = $("#pro-selection");
+    selection.hidden = !st.locked || proOn();
+    if (!selection.hidden) selection.firstElementChild.textContent = `Preview ${icons.filter(ic => available(ic, st)).length} of ${st.count.toLocaleString("en-US")} ${st.label} icons.`;
+    if (state.current && !available(state.current, st)) {
+      closeSheet();
+      state.current = null;
+    } else refreshSheet();
+  }
   const fill = (el) => el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min)) * 100 + "%");
   document.querySelectorAll(".range").forEach((el) => { fill(el); el.addEventListener("input", () => fill(el)); });
   $("#sw").addEventListener("input", (e) => {
@@ -860,7 +885,7 @@ __FOOTER__
       : simulates(st) && simSrc(icon)
       ? simBig(simSrc(icon))
       : locked
-      ? `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(pro/${st.id}/${icon.c}/${icon.n}.webp)" aria-hidden="true"></span>`
+      ? `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`
       : glyph(icon).replace("<svg ", '<svg class="glyph" '));
     for (const el of sheet.querySelectorAll(".actions, .code-tabs, #p-code")) el.hidden = locked;
     $("#p-lock").hidden = !locked || loading;
@@ -874,7 +899,7 @@ __FOOTER__
     // live strokes report their width, outlined styles their fixed 1.3 lines; solid and full-color styles nothing
     $("#p-sw").textContent = st.stroke ? fmtSw(locked && !simulates(st) ? 1.3 : state.sw) + " px" : "1.3 px, outlined";
     $("#p-sw").hidden = $("#p-sw-dt").hidden = !st.stroke && !st.outlined;
-    $("#p-color").textContent = st.set || st.color ? "Full color" : "currentColor";
+    $("#p-color").textContent = st.id === "glass" ? "Monochrome" : st.set || st.color ? "Full color" : "currentColor";
   }
   async function loadPro(icon) {
     const style = state.style, k = proKey(icon, style);
@@ -883,7 +908,7 @@ __FOOTER__
     let note = "", ended = false;
     try {
       const r = await fetch(`/api/pro?style=${encodeURIComponent(style)}&icon=${encodeURIComponent(`${icon.c}/${icon.n}`)}`, { credentials: "same-origin" });
-      if (r.ok) proBodies.set(k, proInner(await r.text()));
+      if (r.ok) { const svg = await r.text(); if (proOn()) proBodies.set(k, proInner(svg)); }
       else if (r.status === 401) ended = true; // the session ended: back to previews
       else note = r.status === 404 ? "This Pro icon isn't available yet" : "Couldn't load the Pro icon. Try again in a moment";
     } catch { note = "Couldn't load the Pro icon. Check your connection"; }
@@ -924,9 +949,12 @@ __FOOTER__
   // ---------- Pro login ----------
   // Signing in unlocks the sheet and the stroke slider for Pro styles; signing out puts the previews back.
   if (auth) auth.on(() => {
-    if (!proOn()) { proBodies.clear(); proFailed.clear(); }
-    syncStroke(styleOf(state.style));
-    refreshSheet();
+    if (!proOn()) {
+      proBodies.clear(); proFailed.clear();
+      $("#p-code").textContent = "";
+      $("#p-stage").replaceChildren();
+    }
+    refreshLibrary();
   });
 
   countChips();

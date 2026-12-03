@@ -63,6 +63,11 @@ ok(!(await page.isVisible('a.pill-ink[href="pricing"]')), "Upgrade to Pro is hid
 
 // 4. open a Pro icon in Sharp and copy it
 await page.click('#styles [data-style="sharp"]');
+ok(await page.locator('.tile[data-i]:visible').count() === await page.evaluate(() => window.MEYA.styles.find(s => s.id === "sharp").count), "Pro customers can browse the full Sharp catalog");
+for (const asset of ["sprite", "detail"]) {
+  const response = await page.request.get(`http://localhost:4100/api/pro?style=sharp&asset=${asset}${asset === "detail" ? "&icon=general/angry" : ""}`);
+  ok(response.status() === 200 && response.headers()["content-type"] === "image/webp" && response.headers()["cache-control"].includes("no-store"), `Pro ${asset} is a private image`);
+}
 const tile = await page.$('.tile[data-i]:has(.lk)');
 await tile.click();
 await page.waitForSelector("#p-stage svg.glyph", { timeout: 5000 });
@@ -88,6 +93,13 @@ await page.click(".acct-open");
 await page.click('#acct [data-act="logout"]');
 await page.waitForFunction(() => document.querySelector(".acct-open").textContent.trim() === "Log in");
 await page.click('#styles [data-style="sharp"]');
+ok(await page.locator('.tile[data-i]:visible').count() === 12, "Signing out restores the twelve public samples");
+ok(await page.locator("#p-code").textContent() === "", "Signing out clears the previous customer's vector");
+for (const suffix of ["asset=sprite", "asset=detail&icon=general/angry", "icon=general/angry"]) {
+  ok((await page.request.get("http://localhost:4100/api/pro?style=sharp&" + suffix)).status() === 401, "Paid preview and SVG routes require a session");
+}
+ok((await page.request.get("http://localhost:4100/pro/sharp/general/angry.webp")).status() === 404, "Non-sample previews are absent from static hosting");
+await page.locator('.tile[data-i]:visible').first().click();
 await page.waitForSelector("#p-lock:not([hidden])", { timeout: 5000 });
 ok(await page.isVisible("#p-lock"), "after logout the Pro sheet is locked again");
 ok(await page.isVisible(".lock-login"), "lock panel offers 'Already have Pro? Log in'");
@@ -192,9 +204,9 @@ ok(/Couldn't log out/.test(await page.textContent("#acct .acct-err")) && (await 
 await page.unroute("**/api/auth/logout"); await page.click('#acct [data-act="close"]');
 // the session ends behind the page's back: one 401, then back to previews, no request loop
 await ctx.clearCookies();
-const proCalls = []; page.on("request", (q) => { if (q.url().includes("/api/pro?")) proCalls.push(q.url()); });
+const proCalls = []; page.on("request", (q) => { if (q.url().includes("/api/pro?") && !q.url().includes("asset=")) proCalls.push(q.url()); });
 await page.click('#styles [data-style="filled"]');
-await (await page.$$(".tile[data-i]:has(.lk)"))[3].click();
+await page.locator('.tile[data-i][aria-label="Heart"]:visible').first().click();
 await page.waitForFunction(() => document.querySelector(".acct-open .label").textContent === "Log in", null, { timeout: 5000 });
 await page.waitForTimeout(1500);
 ok(proCalls.length <= 2, `after the session ends: ${proCalls.length} /api/pro call(s), no loop`);
@@ -265,6 +277,8 @@ res = await fetch("http://localhost:4100/api/plugin/license", { method: "POST", 
 const codeToken = res.status === 200 ? (await res.json()).token : null;
 res = codeToken && await fetch("http://localhost:4100/api/plugin/pro?style=sharp&icon=general/home", { headers: { Origin: "null", Authorization: `Bearer ${codeToken}` } });
 ok(!!res && res.status === 200, "access code: the Figma plugin signs in and places Pro icons");
+res = await fetch("http://localhost:4100/api/plugin/pro?style=glass&asset=sprite", { headers: { Origin: "null", Authorization: `Bearer ${codeToken}` } });
+ok(res.status === 200 && Buffer.from(await res.arrayBuffer()).subarray(8, 12).toString() === "WEBP", "Figma receives the private Glass sprite with a Pro token");
 const [cd] = codeCookie.split("=")[1].split(".");
 const codeSession = JSON.parse(Buffer.from(cd, "base64url").toString());
 const old3 = Math.floor(Date.now() / 1000) - 2 * 86400;

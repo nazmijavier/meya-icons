@@ -14,7 +14,7 @@ export function drawMark(ctx, size) {
   const gap = size * 0.3;
   for (let row = -2; row <= 2; row++) {
     const y = row * gap, x = row % 2 ? size * 0.22 : 0;
-    ctx.strokeStyle = "rgba(20, 24, 40, 0.10)";
+    ctx.strokeStyle = "rgba(24, 24, 24, 0.10)";
     ctx.strokeText(text, x, y);
     ctx.fillStyle = "rgba(255, 255, 255, 0.30)";
     ctx.fillText(text, x, y);

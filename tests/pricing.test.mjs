@@ -64,7 +64,7 @@ for (const cur of ["usd", "idr"]) {
   ok((await page.getAttribute("#g-panel", "data-style")) === "glass", "gallery starts on Glass");
   await page.click("#tab-stroke");
   await page.waitForFunction(() => document.querySelector("#g-panel").dataset.style === "stroke");
-  ok((await page.textContent("#g-link")).startsWith("Browse all") && (await page.textContent("#g-name")) === "Stroke", "gallery: Stroke tab shows Stroke");
+  ok((await page.textContent("#g-link")).startsWith("Preview Stroke") && (await page.textContent("#g-name")) === "Stroke", "gallery: Stroke tab shows Stroke");
   await page.click("#tab-duotone");
   ok((await page.getAttribute("#g-panel", "data-style")) === "duotone" && await page.isVisible("#g-panel .g-d svg"), "gallery: Duotone shows the inline icons");
   await page.focus("#tab-duotone"); await page.keyboard.press("ArrowDown");

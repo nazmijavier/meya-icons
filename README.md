@@ -37,8 +37,8 @@ Meya Icons is a free, open-source set of <!--count-->3072<!--/count--> icons dra
 | [Stroke Duotone](https://icons.meyalab.com/#stroke-duotone) `PRO` | 1386 | Live strokes with a 30% tint fill, thinner or bolder |
 | [Sharp](https://icons.meyalab.com/#sharp) `PRO` | 1388 | Strokes with square caps and mitered corners |
 | [Filled](https://icons.meyalab.com/#filled) `PRO` | 1388 | Solid shapes for active and selected states |
-| [Glass](https://icons.meyalab.com/#glass) `PRO` | 1388 | Glossy glass in a blue-to-violet gradient |
-| [Animated](https://icons.meyalab.com/#animated) `PRO` | 104 | Icons that move, each with its own motion, as animated SVG |
+| [Glass](https://icons.meyalab.com/#glass) `PRO` | 1388 | Monochrome glass with silver highlights and graphite shadows |
+| [Animated](https://icons.meyalab.com/#animated) `PRO` | 1388 | Icons that move, each with its own motion, as animated SVG |
 | Pixel `PRO` | Coming soon | Solid cells on a 12 × 12 grid, made with the Pixel Lab |
 | 3D `PRO` | Coming soon | Rendered 3D icons with depth and soft light |
 | [Cursors](./icons/outline/cursors) | 43 | Full-color cursors: arrows, hands, text, resize and more |
@@ -157,7 +157,7 @@ Drag any SVG from [`icons/`](./icons) onto the canvas. Each icon comes in as one
    node scripts/build.mjs
    ```
 
-Stroke, Sharp, Filled, Pixel, 3D and Glass are Pro styles. Their SVGs live in `../meya-icons-pro/<style>/`, never in `icons/`, so they don't ship under the MIT license. The website shows the Pro styles that have shipped (marked `showcase` in `scripts/styles.mjs`) from image previews in `docs/pro/`, with copying locked for everyone but signed-in Pro customers (see below); the others show as coming soon. Full-color styles (marked `color`) are previewed as they are, the rest as one-color shapes that follow the site's color picker. After changing a shipped Pro style's icons, refresh the previews before you build:
+The public catalog displays twelve raster samples per released Pro style. The full preview sheets, animations and SVG downloads live in the private sibling repository. The website and Figma plugin retrieve them through the authenticated Pro API. To refresh previews from the private artwork:
 
 ```bash
 node scripts/pro-previews.mjs   # needs Playwright: npm i -D playwright && npx playwright install chromium
