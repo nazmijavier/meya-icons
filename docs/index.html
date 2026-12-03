@@ -878,12 +878,25 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
   const tiles = [...sectionsEl.querySelectorAll(".tile")];
   placeSponsors();
   const gridOrder = [...sectionsEl.querySelectorAll(".grid")].map(grid => [grid, [...grid.children]]);
-  let samplesFirst = false;
+  const sampleTiles = tiles.filter(t => sample(icons[t.dataset.i]));
+  let samplesGrouped = false;
   const sponTiles = [...sectionsEl.querySelectorAll(".spon-tile")];
   const sections = [...sectionsEl.querySelectorAll(".section")];
 
+  sectionsEl.insertAdjacentHTML("afterbegin", `<section class="section" id="pro-samples" aria-labelledby="sample-heading" hidden>
+    <div class="section-head"><h2 id="sample-heading">Pro previews</h2><span data-count></span></div>
+    <div class="grid"></div></section>`);
+  const sampleSection = $("#pro-samples");
+
   function filter() {
     const q = state.q.trim();
+    const group = !!styleOf(state.style).locked && state.cat === "all" && !q;
+    if (group !== samplesGrouped) {
+      if (group) sampleSection.querySelector(".grid").append(...sampleTiles);
+      else for (const [grid, original] of gridOrder) grid.append(...original);
+      samplesGrouped = group;
+    }
+    sampleSection.hidden = !group;
     const inView = (ic) => available(ic, styleOf(state.style)) && (state.cat === "all" || ic.c === state.cat);
     const found = searchFor(q, icons.filter(inView));
     let total = 0;
@@ -892,12 +905,13 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
       const hit = inView(ic) && found(ic);
       t.hidden = !hit; if (hit) total++;
     }
+    if (group) sampleSection.querySelector("[data-count]").textContent = sampleTiles.filter(t => !t.hidden).length;
     for (const s of sections) {
       const n = s.querySelectorAll(".tile:not(.spon-tile):not([hidden])").length;
       const cat = categories.find((c) => c.id === s.dataset.cat);
       const all = countIn(cat, styleOf(state.style));
       s.hidden = n === 0;
-      s.querySelector("[data-count]").textContent = n === all ? n : `${n} of ${all}`;
+      s.querySelector("[data-count]").textContent = group || n === all ? n : `${n} of ${all}`;
     }
     for (const t of sponTiles) t.hidden = !!q;
     $("#empty").hidden = total > 0;
@@ -1010,14 +1024,6 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
     const st = styleOf(state.style);
     sectionsEl.style.setProperty("--lk", st.locked ? `url(${previewUrl(st.id, "sprite")})` : "none");
     sectionsEl.style.setProperty("--lk-cols", st.cols || 1);
-    const prioritizeSamples = !!st.locked;
-    if (samplesFirst !== prioritizeSamples) {
-      for (const [grid, original] of gridOrder) {
-        const clear = node => node.hasAttribute("data-i") && sample(icons[node.dataset.i]);
-        grid.append(...(prioritizeSamples ? [...original.filter(clear), ...original.filter(n => !clear(n))] : original));
-      }
-      samplesFirst = prioritizeSamples;
-    }
     for (const t of tiles) {
       const icon = icons[t.dataset.i], blurred = available(icon, st) && obscured(icon, st);
       t.firstElementChild.outerHTML = glyph(icon);

@@ -47,7 +47,7 @@ ok(!(await page.isVisible('a.pill-ink[href="pricing"]')), "Upgrade to Pro is hid
 
 // A signed-in sample still shows its public artwork if the private drawing is unavailable.
 await page.click('#styles [data-style="animated"]');
-const globe = page.locator('.section[data-cat="general"] button[aria-label="Globe"]');
+const globe = page.locator('#pro-samples button[aria-label="Globe"]');
 const mask = await globe.locator(".lk").evaluate(el => ["--lk", "--lk-a"].map(key => el.style.getPropertyValue(key)));
 ok(mask[0].includes("pro/animated.webp") && mask[1].includes("pro/animated/general/globe.tile.webp"), "Signed-in Globe uses the public still and motion previews");
 const globeSvg = url => url.pathname === "/api/pro" && url.searchParams.get("style") === "animated" && url.searchParams.get("icon") === "general/globe" && !url.searchParams.has("asset");
