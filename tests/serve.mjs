@@ -1,7 +1,7 @@
 // Local stand-in for the host + Polar + GitHub, to test the Pro login end to end.
 //   site    http://localhost:4100  SITE=workerd: the real Worker under `wrangler dev` (Cloudflare's workerd runtime);
 //                                  otherwise Node: docs/ as static files, /api/* through the same handlers
-//   polar   http://localhost:4200  fake Polar API (customer-session request/authenticate, user, grants, license keys)
+//   polar   http://localhost:4200  fake Polar API (portal user, grants, license keys)
 //   github  http://localhost:4300  fake GitHub contents API, answered from the local Pro folder
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -34,8 +34,12 @@ const PEOPLE = {
   "nopro@x.com": { customer_id: "c2", member_id: "m2", pro: false },
   "two@x.com": { customer_id: "c3", member_id: "m3", pro: true },
 };
-const codes = new Map(); // code -> email
-const tokens = new Map(); // token -> email
+const tokens = new Map();
+export function portalToken(email) {
+  const token = "polar_mst_" + crypto.randomBytes(24).toString("hex");
+  tokens.set(token, email);
+  return token;
+}
 export const log = [];
 let revoked = false; // flips the daily re-check
 let keyDisabled = false;
@@ -49,16 +53,6 @@ const polar = http.createServer(async (req, res) => {
   log.push(`${req.method} ${p}${url.search}`);
   const orgAuth = () => !orgTokenRefused && auth === process.env.POLAR_ACCESS_TOKEN;
   const send = (code, obj) => { res.writeHead(code, { ...cors, "Content-Type": "application/json" }); res.end(obj === undefined ? "" : JSON.stringify(obj)); };
-  if (p === "/v1/customer-portal/customer-session/request") {
-    if (body.organization_id !== ORG) return send(202);
-    if (body.email === "two@x.com" && !body.customer_id) return send(409, { error: "customer_selection_required", customers: [{ id: "c3", name: "Studio A" }, { id: "c9", name: "Studio B" }] });
-    if (PEOPLE[body.email]) codes.set(body.email === "two@x.com" ? "TWO123" : body.email === "nopro@x.com" ? "NOP123" : "ABC123", body.email);
-    return send(202);
-  }
-  if (p === "/v1/customer-portal/customer-session/authenticate") {
-    const email = codes.get(body.code); if (!email) return send(401, { error: "invalid" });
-    const t = "polar_mst_" + Buffer.from(email).toString("hex").padEnd(20, "0"); tokens.set(t, email); return send(200, { token: t });
-  }
   if (p === "/v1/customer-portal/customer-session/user") {
     const email = tokens.get(auth); if (!email) return send(401, { error: "unauthorized" });
     const who = PEOPLE[email]; return send(200, { type: "member", name: null, email, customer_id: who.customer_id, member_id: who.member_id, role: "owner" });

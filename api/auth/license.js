@@ -1,6 +1,4 @@
-// POST /api/auth/license { key }: signs in with a Meya Icons Pro license key, the fallback when the email code
-// does not arrive. Polar's public validate endpoint confirms the key is still granted. An access code
-// (api/_lib/access.js) goes in the same field.
+// Sign in with a Polar license key or a Meya access code.
 import { body, json } from "../_lib/http.js";
 import { accessCode } from "../_lib/access.js";
 import { configured, licenseHolder } from "../_lib/polar.js";

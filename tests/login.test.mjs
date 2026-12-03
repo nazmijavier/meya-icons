@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { start, stop, log, revoke, disableKey, refuseOrgToken, missing, ACCESS_CODE, MODE, REPO, PRO } from "./serve.mjs";
+import { start, stop, log, portalToken, revoke, disableKey, refuseOrgToken, missing, ACCESS_CODE, MODE, REPO, PRO } from "./serve.mjs";
 
 // Playwright from this folder's node_modules, or from PWDIR (a folder that has it); CHROMIUM_PATH for a browser of
 // your own. Usage: node tests/login.test.mjs <screenshot folder>   (SITE=workerd: under wrangler dev, see serve.mjs)
@@ -26,33 +26,17 @@ await page.waitForSelector(".acct-open:not([hidden])", { timeout: 5000 });
 ok(await page.isVisible(".acct-open"), "home: Log in button shows once the login is configured");
 ok((await page.textContent(".acct-open")).trim() === "Log in", "home: button says Log in");
 
-// 1. a member without Pro is refused
+// Visit the hosted portal for email verification, then use the purchased key on Meya.
 await page.click(".acct-open");
-await page.fill('#acct input[name="email"]', "nopro@x.com");
-await page.click('#acct [data-step="email"] .acct-go');
-await page.waitForSelector('#acct [data-view="code"]:not([hidden])');
-await page.fill('#acct input[name="code"]', "nop123");
-await page.click('#acct [data-step="code"] .acct-go');
-await page.waitForSelector("#acct .acct-err:not([hidden])");
-const refusal = await page.textContent("#acct .acct-err");
-ok(/doesn't have Meya Icons Pro/.test(refusal), `no-Pro member refused: "${refusal.slice(0, 60)}…"`);
-
-// 2. a wrong code
-await page.click('#acct [data-go="email"]');
-await page.fill('#acct input[name="email"]', "pro@x.com");
-await page.click('#acct [data-step="email"] .acct-go');
-await page.waitForSelector('#acct [data-view="code"]:not([hidden])');
-await page.fill('#acct input[name="code"]', "ZZZ999");
-await page.click('#acct [data-step="code"] .acct-go');
-await page.waitForSelector("#acct .acct-err:not([hidden])");
-ok(/wrong or has expired/.test(await page.textContent("#acct .acct-err")), "wrong code is reported");
-
-// 3. the right code, typed in lower case
-await page.fill('#acct input[name="code"]', "abc123");
-ok((await page.inputValue('#acct input[name="code"]')) === "ABC123", "code input upper-cases what is typed");
-await page.click('#acct [data-step="code"] .acct-go');
+const portalLink = page.getByRole("link", { name: "Open your Polar portal" });
+ok(await portalLink.isVisible() && await portalLink.getAttribute("href") === "https://polar.sh/meya-lab-studio/portal", "login links to the organization's hosted portal");
+ok(await page.locator('#acct input[name="email"]').count() === 0, "login never submits email to the retired Polar endpoint");
+const denied = await page.request.post("http://localhost:4100/api/auth/session", { data: { token: portalToken("nopro@x.com") } });
+ok(denied.status() === 403, "a customer without the Pro benefit is refused");
+await page.fill('#acct input[name="key"]', "MEYA-GOOD-KEY-1234");
+await page.click('#acct [data-step="key"] .acct-go');
 await page.waitForSelector('#acct [data-view="account"]:not([hidden])');
-ok((await page.textContent("#acct .acct-email")) === "pro@x.com", "signed in as pro@x.com");
+ok((await page.textContent("#acct .acct-email")) === "seat@x.com", "signed in as the license holder");
 await page.screenshot({ path: `${SHOTS}/login-done.png` });
 const cookie = (await ctx.cookies()).find((c) => c.name === "__Host-meya_pro");
 ok(cookie && cookie.httpOnly && cookie.secure && cookie.sameSite === "Lax", "session cookie is HttpOnly, Secure, SameSite=Lax");
@@ -109,24 +93,8 @@ ok(await page.isVisible(".lock-login"), "lock panel offers 'Already have Pro? Lo
 r = await page.request.get("http://localhost:4100/api/pro?style=sharp&icon=general/home");
 ok(r.status() === 401, "after logout /api/pro → 401");
 
-// 7. an email in two Polar customers: pick one
+// The locked icon offers the same sign-in form.
 await page.click(".lock-login");
-await page.fill('#acct input[name="email"]', "two@x.com");
-await page.click('#acct [data-step="email"] .acct-go');
-await page.waitForSelector('#acct [data-view="pick"]:not([hidden])');
-ok((await page.$$("#acct .acct-pick button")).length === 2, "409: both accounts offered");
-await page.click("#acct .acct-pick button >> nth=0");
-await page.waitForSelector('#acct [data-view="code"]:not([hidden])');
-await page.fill('#acct input[name="code"]', "TWO123");
-await page.click('#acct [data-step="code"] .acct-go');
-await page.waitForSelector('#acct [data-view="account"]:not([hidden])');
-ok((await page.textContent("#acct .acct-email")) === "two@x.com", "signed in after choosing the account");
-await page.click('#acct [data-act="logout"]');
-
-// 8. license key
-await page.waitForFunction(() => document.querySelector(".acct-open").textContent.trim() === "Log in");
-await page.click(".acct-open");
-await page.click('#acct [data-go="key"]');
 await page.fill('#acct input[name="key"]', "MEYA-BAD-KEY-0000");
 await page.click('#acct [data-step="key"] .acct-go');
 await page.waitForSelector("#acct .acct-err:not([hidden])");
@@ -305,10 +273,9 @@ res = await fetch("http://localhost:4100/api/auth/license", { method: "POST", he
 ok(res.status === 200 && (await res.json()).email === "pro@x.com", `token refused: a license key still signs in (${res.status})`);
 res = await fetch("http://localhost:4100/api/auth/license", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "MEYA-BAD-KEY-0000" }) });
 ok(res.status === 401, `token refused: a wrong key is still refused (${res.status})`);
-await fetch("http://localhost:4200/v1/customer-portal/customer-session/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "pro@x.com", organization_id: "11111111-1111-4111-8111-111111111111" }) });
-const portal = await (await fetch("http://localhost:4200/v1/customer-portal/customer-session/authenticate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "ABC123" }) })).json();
+const portal = { token: portalToken("pro@x.com") };
 res = await fetch("http://localhost:4100/api/auth/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: portal.token }) });
-ok(res.status === 200, `token refused: the email code still signs in (${res.status})`);
+ok(res.status === 200, `token refused: a valid portal session still signs in (${res.status})`);
 // a member no earlier re-check has a verdict for
 const data5 = Buffer.from(JSON.stringify({ e: "grace@x.com", c: "c5", m: "m5", chk: old2, exp: old2 + 30 * 86400 })).toString("base64url");
 const mac5 = crypto.createHmac("sha256", process.env.SESSION_SECRET).update(data5).digest("base64url");
