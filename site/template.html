@@ -611,7 +611,7 @@ __FOOTER__
   // Only drawings with adjustable housings opt in. Pointed symbols and
   // fitted parts (like an envelope flap) keep their authored geometry.
   const radiusIcons = new Set([
-    "editor/copy", "general/home", "maps-travel/compass", "shapes/rectangle", "shapes/square",
+    "editor/copy", "general/home", "shapes/rectangle", "shapes/square",
     "layout/app-window", "layout/card", "layout/dialog", "layout/text-input"
   ]);
   const radiusStyles = new Set(["outline", "duotone", "stroke", "stroke-duotone", "animated"]);
@@ -645,7 +645,7 @@ __FOOTER__
     const publicSprite = sample(icon) ? `;--lk:url(pro/${st.id}.webp)` : "";
     return weighted(st, `<span class="lk${st.color ? " lk-c" : ""}${st.animated ? " lk-a" : ""}" style="--x:${n % cols};--y:${Math.floor(n / cols)}${publicSprite}${anim}" aria-hidden="true"></span>`);
   };
-  const title = (n) => n.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
+  const title = (n) => n === "co2" ? "CO₂" : n.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase());
   const pascal = (n) => n.split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join("") + "Icon";
   const fmtSw = (v) => (+v).toFixed(2).replace(/0$/, "");
 
