@@ -275,6 +275,15 @@ details p a { color: var(--ink); }
   .nav-link .label { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; } }
+.kit-preview { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; padding:24px; margin:24px 0 40px; border-radius:20px; background:var(--mist,#f5f5f7); }
+.kit-preview h2 { margin:0; font-size:18px; line-height:1.3; font-weight:500; }
+.kit-preview a { color:inherit; text-decoration:none; }
+.kit-preview a:hover { text-decoration:underline; }
+.kit-preview p { margin:4px 0 0; color:var(--slate,#707070); font-size:14px; }
+.kit-preview .kit-tabs { display:flex; align-items:center; gap:14px; background:white; border-radius:16px; padding:6px 14px; }
+.kit-tabs span { display:grid; place-items:center; width:36px; height:32px; border-radius:10px; }
+.kit-tabs span:first-child { background:var(--mist,#f5f5f7); }
+.kit-tabs svg { width:18px; height:18px; }
 </style>
 __BANNER__
 
@@ -446,6 +455,11 @@ __BANNER__
         </div>
         <small>Secure checkout by Polar · Pay once, no subscription</small>
       </div>
+    </section>
+    <section class="kit-preview" id="navigation-kit" aria-labelledby="kit-title">
+      <div><h2 id="kit-title"><a href="navigation-kit">Free navigation kit <span aria-hidden="true">↗</span></a></h2>
+        <p>A tab bar, sidebar and search toolbar for Figma.</p></div>
+      <div class="kit-tabs" aria-hidden="true"><span>__ICON:general/home__</span><span>__ICON:general/search__</span><span>__ICON:general/bookmark__</span></div>
     </section>
   </div>
 </main>
