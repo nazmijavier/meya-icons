@@ -309,6 +309,9 @@ svg.sim .thin { fill: none; stroke: var(--tile-bg); stroke-width: max(0px, calc(
 .meta dt { color: var(--slate); padding-top: 8px; }
 .meta dd { margin: 0; text-align: right; padding-top: 8px; }
 
+#radius-glyph { display:grid; place-items:center; }
+#radius-glyph svg { width:24px; height:24px; }
+@media (min-width:761px) and (max-width:1180px) { .toolbar-row { flex-wrap:wrap; } .toolbar-row .field { flex-basis:100%; } .toolbar-row .control { flex:1; } .toolbar-row .range { min-width:32px; width:60px; flex:1; } }
 #copy-radius-control { display:flex; gap:12px; align-items:center; font-size:14px; }
 #copy-radius { flex:1; min-width:0; accent-color:var(--ink); }
 #copy-radius-value { min-width:5ch; text-align:right; font-variant-numeric:tabular-nums; }
@@ -418,6 +421,12 @@ __BANNER__
         <label for="size">Size</label>
         <input class="range" id="size" type="range" min="16" max="48" step="4" value="24">
         <output id="size-out" for="size">24</output>
+      </div>
+      <div id="copy-radius-tools" class="control">
+        <span id="radius-glyph" aria-hidden="true"></span>
+        <label for="gallery-radius">Copy radius</label>
+        <input class="range" id="gallery-radius" type="range" min="0" max="4" step="0.25" value="2.5">
+        <output for="gallery-radius" id="gallery-radius-value">2.5 px</output>
       </div>
     </div>
     <div class="filters">
@@ -714,6 +723,8 @@ __FOOTER__
       <div class="grid">${icons.map((ic, i) => ic.c !== c.id ? "" : `<button class="tile" type="button" data-i="${i}" aria-label="${title(ic.n)}">${glyph(ic)}<span class="name">${ic.n}</span></button>`).join("")}</div>
     </section>`).join("");
   const tiles = [...sectionsEl.querySelectorAll(".tile")];
+  const copyIndex = icons.findIndex(icon => icon.c === "editor" && icon.n === "copy");
+  const copyTile = sectionsEl.querySelector(`.tile[data-i="${copyIndex}"]`);
   placeSponsors();
   const gridOrder = [...sectionsEl.querySelectorAll(".grid")].map(grid => [grid, [...grid.children]]);
   const sampleTiles = tiles.filter(t => sample(icons[t.dataset.i]));
@@ -873,6 +884,7 @@ __FOOTER__
     countChips();
     if (state.cat !== "all" && !countIn(categories.find((c) => c.id === state.cat), st)) setCat("all", false); else filter();
     syncStroke(st);
+    syncGalleryRadius();
     motionBtn.hidden = !st.animated;
     const selection = $("#pro-selection");
     selection.hidden = !st.locked || proOn();
@@ -955,12 +967,26 @@ __FOOTER__
     refreshSheet();
     document.body.classList.add("sheet-open");
   }
-  $("#copy-radius").addEventListener("input", e => {
+  function syncGalleryRadius() {
+    const icon = icons[copyIndex];
+    const supported = icon && editableCopy(icon);
+    $("#copy-radius-tools").hidden = !supported;
+    if (supported) $("#radius-glyph").innerHTML = glyph(icon);
+  }
+  function changeCopyRadius(e) {
     copyRadius = Number(e.target.value);
-    $("#copy-radius-value").textContent = copyRadius + " px";
-    if (activeTile && editableCopy(state.current)) activeTile.firstElementChild.outerHTML = glyph(state.current);
-    refreshSheet();
-  });
+    for (const id of ["copy-radius", "gallery-radius"]) {
+      $("#" + id).value = copyRadius;
+      $("#" + id + "-value").textContent = copyRadius + " px";
+    }
+    fill($("#gallery-radius"));
+    syncGalleryRadius();
+    if (copyTile) copyTile.firstElementChild.outerHTML = glyph(icons[copyIndex]);
+    if (state.current && editableCopy(state.current)) refreshSheet();
+  }
+  $("#copy-radius").addEventListener("input", changeCopyRadius);
+  $("#gallery-radius").addEventListener("input", changeCopyRadius);
+  syncGalleryRadius();
   function closeSheet() {
     sheet.classList.remove("open"); sheet.setAttribute("aria-hidden", "true");
     document.body.classList.remove("sheet-open");
@@ -1056,7 +1082,11 @@ __FOOTER__
 
   countChips();
   const hash = location.hash.slice(1);
-  if (styles.some((st) => st.count && st.id === hash && st.id !== state.style)) $(`#styles [data-style="${hash}"]`).click();
+  if (hash === "copy-radius-tools") {
+    setCat("editor", false);
+    history.replaceState(null, "", "#copy-radius-tools");
+    $("#copy-radius-tools").scrollIntoView({block:"center"});
+  } else if (styles.some((st) => st.count && st.id === hash && st.id !== state.style)) $(`#styles [data-style="${hash}"]`).click();
   else setCat(categories.some((c) => c.id === hash) ? hash : "all", false);
 })();
 </script>
