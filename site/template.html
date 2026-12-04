@@ -232,8 +232,7 @@ svg.sim .thin { fill: none; stroke: var(--tile-bg); stroke-width: max(0px, calc(
   -webkit-mask: var(--lk) no-repeat; mask: var(--lk) no-repeat;
   -webkit-mask-size: calc(var(--size) * var(--lk-cols)) auto; mask-size: calc(var(--size) * var(--lk-cols)) auto;
   -webkit-mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); }
-.tile > svg, .stage > svg.glyph, .stage > svg.sim-big, .raster-preview { filter: var(--art-radius, none); }
-.sharp-preview { filter: var(--sharp-filter, brightness(1)) var(--art-radius, brightness(1)); }
+.sharp-preview { filter: var(--sharp-filter, none); }
 .tile .raster-preview { width: var(--size); height: var(--size); margin-block: auto; flex: none; }
 .stage .raster-preview { position: absolute; inset: 0; }
 /* Guests see the low-resolution free silhouette. The lock stays sharp at small sizes. */
@@ -459,10 +458,6 @@ __BANNER__
   <div>
     <p class="pro-selection" id="pro-selection" hidden><span></span> <a href="pricing#pro">Get Pro</a></p>
     <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-      <filter id="art-radius" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
-        <feGaussianBlur id="radius-spread" stdDeviation="0"/>
-        <feComponentTransfer><feFuncA type="table" tableValues="0 .12 .46 .88 1"/></feComponentTransfer>
-      </filter>
       <filter id="sharp-weight" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
         <feGaussianBlur stdDeviation=".023"/>
         <feComponentTransfer><feFuncA id="sharp-alpha" type="linear" slope="4" intercept="-1.5"/></feComponentTransfer>
@@ -597,23 +592,19 @@ __FOOTER__
   const ui = (icon) => ({ b: icon.v.outline });
   // Artwork in the chosen style; interface chrome always uses outline.
   /*__COPY_ART__*/
+  /*__RADIUS_ART__*/
   let copyRadius = 0;
   const editableCopy = (icon) => icon.c === "editor" && icon.n === "copy" && ["outline", "duotone"].includes(state.style);
   const body = (icon) => editableCopy(icon) ? copyArtwork(copyRadius, state.style === "duotone") : icon.v[state.style] || icon.v.outline || Object.values(icon.v)[0];
   // what the sheet copies: the loaded Pro drawing for a signed-in customer, else the site's own artwork
-  const radiusSpread = () => copyRadius / 5;
-  function copyBody(icon) {
-    const art = proBody(icon) || body(icon);
-    if (!copyRadius) return art;
-    const id = "meya-radius-" + copyRadius * 4;
-    return `<defs><filter id="${id}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${radiusSpread()}"/><feComponentTransfer><feFuncA type="table" tableValues="0 .12 .46 .88 1"/></feComponentTransfer></filter></defs><g filter="url(#${id})">${art}</g>`;
-  }
+  const drawing = (icon, art) => editableCopy(icon) ? art : roundArtwork(art, copyRadius);
+  const copyBody = icon => drawing(icon, proBody(icon) || body(icon));
   // Stroke and Stroke Duotone are Pro: their tabs preview the slider on the free outlined artwork (Outline and
   // Duotone); copying stays with Pro. The other locked stroke styles (Sharp, Animated) look different from that
   // artwork, so they show their own previews.
   const SIM = { stroke: "outline", "stroke-duotone": "duotone" };
   const simulates = (st) => st.locked && st.id in SIM;
-  const simSrc = (icon) => icon.v[SIM[state.style]];
+  const simSrc = (icon) => roundArtwork(icon.v[SIM[state.style]], copyRadius);
   // a Duotone tint (its translucent fill) stays as drawn; only the lines grow or thin
   const TINT = /<path [^>]*fill-opacity="[^"]*"[^>]*\/>/g;
   const tintOf = (b) => (b.match(TINT) || []).join(""), linesOf = (b) => b.replace(TINT, "");
@@ -625,9 +616,10 @@ __FOOTER__
   const glyph = (icon) => {
     if (!available(icon, styleOf(state.style))) return '<span class="lk" aria-hidden="true"></span>';
     if (obscured(icon, styleOf(state.style))) return blurredCanvas;
-    if (simulates(styleOf(state.style)) && simSrc(icon)) return sim(simSrc(icon));
+    if (copyRadius && proBody(icon)) return inner({ b: copyBody(icon).replace(REDUCE, "") });
+    if (simulates(styleOf(state.style)) && icon.v[SIM[state.style]]) return sim(simSrc(icon));
     const b = body(icon);
-    if (b[0] !== "@") return inner({ b: b.replace(REDUCE, "") });
+    if (b[0] !== "@") return inner({ b: drawing(icon, b).replace(REDUCE, "") });
     const st = styleOf(state.style), n = +b.slice(1), cols = st.cols;
     const anim = st.animated ? `;--lk-a:url(${previewUrl(st.id, "tile", icon)})` : "";
     const publicSprite = sample(icon) ? `;--lk:url(pro/${st.id}.webp)` : "";
@@ -731,8 +723,6 @@ __FOOTER__
       <div class="grid">${icons.map((ic, i) => ic.c !== c.id ? "" : `<button class="tile" type="button" data-i="${i}" aria-label="${title(ic.n)}">${glyph(ic)}<span class="name">${ic.n}</span></button>`).join("")}</div>
     </section>`).join("");
   const tiles = [...sectionsEl.querySelectorAll(".tile")];
-  const copyIndex = icons.findIndex(icon => icon.c === "editor" && icon.n === "copy");
-  const copyTile = sectionsEl.querySelector(`.tile[data-i="${copyIndex}"]`);
   placeSponsors();
   const gridOrder = [...sectionsEl.querySelectorAll(".grid")].map(grid => [grid, [...grid.children]]);
   const sampleTiles = tiles.filter(t => sample(icons[t.dataset.i]));
@@ -866,6 +856,7 @@ __FOOTER__
   if (window.IntersectionObserver) {
     const near = new IntersectionObserver((es) => { for (const e of es) {
       e.target.classList.toggle("near", e.isIntersecting);
+      if (e.isIntersecting && (copyRadius || e.target.dataset.radius)) updateRadiusTile(e.target);
       if (e.isIntersecting) paintBlur(e.target.querySelector(".locked-art"), icons[e.target.dataset.i]);
     } }, { rootMargin: "300px 0px" });
     for (const t of tiles) near.observe(t);
@@ -885,12 +876,14 @@ __FOOTER__
     for (const t of tiles) {
       const icon = icons[t.dataset.i], blurred = available(icon, st) && obscured(icon, st);
       t.firstElementChild.outerHTML = glyph(icon);
+      t.dataset.radius = state.style + "/" + copyRadius;
       t.classList.toggle("pro-blurred", !!blurred);
       t.setAttribute("aria-label", title(icon.n) + (blurred ? (proOn() ? ", preview unavailable" : ", Pro preview locked") : ""));
       if (blurred && t.classList.contains("near")) paintBlur(t.firstElementChild, icon);
     }
     countChips();
     if (state.cat !== "all" && !countIn(categories.find((c) => c.id === state.cat), st)) setCat("all", false); else filter();
+    if (copyRadius) updateNearbyRadius();
     syncStroke(st);
     syncGalleryRadius();
     motionBtn.hidden = !st.animated;
@@ -976,9 +969,25 @@ __FOOTER__
     document.body.classList.add("sheet-open");
   }
   function syncGalleryRadius() {
-    $("#radius-spread").setAttribute("stdDeviation", radiusSpread() / 24);
-    if (copyRadius) root.style.setProperty("--art-radius", "url(#art-radius)");
-    else root.style.removeProperty("--art-radius");
+    const st = styleOf(state.style);
+    $("#copy-radius-tools").hidden = !!st.locked && !simulates(st) && !proOn();
+  }
+  function updateRadiusTile(t) {
+    const icon = icons[t.dataset.i], st = styleOf(state.style);
+    if (!available(icon, st) || obscured(icon, st)) return;
+    const key = state.style + "/" + copyRadius;
+    if (t.dataset.radius !== key) {
+      t.firstElementChild.outerHTML = glyph(icon);
+      t.dataset.radius = key;
+    }
+    if (copyRadius && proOn() && st.locked && !simulates(st) && !proBody(icon) && !proBusy.has(proKey(icon)) && Date.now() - (proFailed.get(proKey(icon)) || 0) >= 30000 && proBusy.size < 4) loadPro(icon, t);
+  }
+  let radiusFrame;
+  function updateNearbyRadius() {
+    cancelAnimationFrame(radiusFrame);
+    radiusFrame = requestAnimationFrame(() => {
+      for (const t of sectionsEl.querySelectorAll(".tile.near[data-i], .tile[aria-current=true][data-i]")) updateRadiusTile(t);
+    });
   }
   function changeCopyRadius(e) {
     copyRadius = Number(e.target.value);
@@ -988,7 +997,7 @@ __FOOTER__
     }
     fill($("#gallery-radius"));
     syncGalleryRadius();
-    if (copyTile && editableCopy(icons[copyIndex])) copyTile.firstElementChild.outerHTML = glyph(icons[copyIndex]);
+    updateNearbyRadius();
     if (state.current && sheet.classList.contains("open")) refreshSheet();
   }
   $("#copy-radius").addEventListener("input", changeCopyRadius);
@@ -1007,14 +1016,14 @@ __FOOTER__
     const loading = locked && proBusy.has(proKey(icon));
     const failed = locked && proOn() && !loading && Date.now() - (proFailed.get(proKey(icon)) || 0) < 30000;
     $("#p-stage").innerHTML = gridSvg + (real
-      ? inner({ b: real.replace(REDUCE, "") }).replace("<svg ", '<svg class="glyph" ')
+      ? inner({ b: drawing(icon, real).replace(REDUCE, "") }).replace("<svg ", '<svg class="glyph" ')
       : obscured(icon, st) ? blurredCanvas
       : simulates(st) && simSrc(icon)
       ? simBig(simSrc(icon))
       : locked
       ? weighted(st, `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`)
       : glyph(icon).replace("<svg ", '<svg class="glyph" '));
-    $("#copy-radius-control").hidden = obscured(icon, st);
+    $("#copy-radius-control").hidden = locked && (obscured(icon, st) || !simulates(st));
     paintBlur($("#p-stage .locked-art"), icon);
     for (const el of sheet.querySelectorAll(".actions, .code-tabs, #p-code")) el.hidden = locked;
     $("#p-lock").hidden = !locked || loading;
@@ -1030,7 +1039,7 @@ __FOOTER__
     $("#p-sw").hidden = $("#p-sw-dt").hidden = !st.stroke && !st.outlined;
     $("#p-color").textContent = st.id === "glass" ? "Monochrome" : st.set || st.color ? "Full color" : "currentColor";
   }
-  async function loadPro(icon) {
+  async function loadPro(icon, tile) {
     const style = state.style, k = proKey(icon, style);
     if (proBusy.has(k) || Date.now() - (proFailed.get(k) || 0) < 30000) return;
     proBusy.add(k);
@@ -1043,7 +1052,11 @@ __FOOTER__
     } catch { note = "Couldn't load the Pro icon. Check your connection"; }
     proBusy.delete(k);
     if (note || ended) proFailed.set(k, Date.now()); // no retry for 30 s, whatever happens next
-    if (note) toast(note);
+    if (note && !tile) toast(note);
+    if (tile && state.style === style && copyRadius && proOn()) {
+      if (proBody(icon)) tile.firstElementChild.outerHTML = glyph(icon);
+      updateNearbyRadius();
+    }
     if (ended) await auth.refresh(); // re-renders through auth.on
     else if (state.current === icon && state.style === style) refreshSheet();
   }

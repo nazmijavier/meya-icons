@@ -1,6 +1,7 @@
 // Builds the website (docs/index.html), README preview images and README counts from icons/<style>/.
 // Usage: node scripts/build.mjs [artifact-fragment-output-path]
 //        node scripts/build.mjs --admin   the owner's copy, see ADMIN below
+import { roundArtwork } from "./icon-radius.mjs";
 import { copyArtwork } from "./copy-icon.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -190,6 +191,7 @@ const fragment = fs
     .replace("__ACCOUNT_BUTTON__", ACCOUNT_BUTTON)
   .replace("__ACCOUNT__", ACCOUNT)
   .replace("__FOOTER__", FOOTER)
+  .replace("/*__RADIUS_ART__*/", () => roundArtwork.toString())
   .replace("/*__COPY_ART__*/", () => copyArtwork.toString())
     .replace("/*__DATA__*/", `window.MEYA=${JSON.stringify({ categories: siteCategories, styles: siteStyles, icons: showcaseIcons, samples: PUBLIC_PREVIEWS })};`)
   .replace("/*__SEARCH__*/", SEARCH)
