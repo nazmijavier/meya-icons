@@ -232,9 +232,10 @@ svg.sim .thin { fill: none; stroke: var(--tile-bg); stroke-width: max(0px, calc(
   -webkit-mask: var(--lk) no-repeat; mask: var(--lk) no-repeat;
   -webkit-mask-size: calc(var(--size) * var(--lk-cols)) auto; mask-size: calc(var(--size) * var(--lk-cols)) auto;
   -webkit-mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); mask-position: calc(var(--size) * var(--x) * -1) calc(var(--size) * var(--y) * -1); }
-.sharp-preview { filter: var(--sharp-filter, none); }
-.tile .sharp-preview { width: var(--size); height: var(--size); margin-block: auto; flex: none; }
-.stage .sharp-preview { position: absolute; inset: 0; }
+.tile > svg, .stage > svg.glyph, .stage > svg.sim-big, .raster-preview { filter: var(--art-radius, none); }
+.sharp-preview { filter: var(--sharp-filter, brightness(1)) var(--art-radius, brightness(1)); }
+.tile .raster-preview { width: var(--size); height: var(--size); margin-block: auto; flex: none; }
+.stage .raster-preview { position: absolute; inset: 0; }
 /* Guests see the low-resolution free silhouette. The lock stays sharp at small sizes. */
 .tile .locked-art { width: var(--size); height: var(--size); margin-block: auto; flex: none; filter: blur(2px); opacity: .56; }
 .stage .locked-art { position: absolute; width: 76%; height: 76%; inset: 12%; filter: blur(7px); opacity: .48; }
@@ -309,8 +310,6 @@ svg.sim .thin { fill: none; stroke: var(--tile-bg); stroke-width: max(0px, calc(
 .meta dt { color: var(--slate); padding-top: 8px; }
 .meta dd { margin: 0; text-align: right; padding-top: 8px; }
 
-#radius-glyph { display:grid; place-items:center; }
-#radius-glyph svg { width:24px; height:24px; }
 @media (min-width:761px) and (max-width:1180px) { .toolbar-row { flex-wrap:wrap; } .toolbar-row .field { flex-basis:100%; } .toolbar-row .control { flex:1; } .toolbar-row .range { min-width:32px; width:60px; flex:1; } }
 #copy-radius-control { display:flex; gap:12px; align-items:center; font-size:14px; }
 #copy-radius { flex:1; min-width:0; accent-color:var(--ink); }
@@ -423,10 +422,9 @@ __BANNER__
         <output id="size-out" for="size">24</output>
       </div>
       <div id="copy-radius-tools" class="control">
-        <span id="radius-glyph" aria-hidden="true"></span>
-        <label for="gallery-radius">Copy radius</label>
-        <input class="range" id="gallery-radius" type="range" min="0" max="4" step="0.25" value="2.5">
-        <output for="gallery-radius" id="gallery-radius-value">2.5 px</output>
+        <label for="gallery-radius">Radius</label>
+        <input class="range" id="gallery-radius" type="range" min="0" max="4" step="0.25" value="0">
+        <output for="gallery-radius" id="gallery-radius-value">0 px</output>
       </div>
     </div>
     <div class="filters">
@@ -461,6 +459,10 @@ __BANNER__
   <div>
     <p class="pro-selection" id="pro-selection" hidden><span></span> <a href="pricing#pro">Get Pro</a></p>
     <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+      <filter id="art-radius" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+        <feGaussianBlur id="radius-spread" stdDeviation="0"/>
+        <feComponentTransfer><feFuncA type="table" tableValues="0 .12 .46 .88 1"/></feComponentTransfer>
+      </filter>
       <filter id="sharp-weight" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
         <feGaussianBlur stdDeviation=".023"/>
         <feComponentTransfer><feFuncA id="sharp-alpha" type="linear" slope="4" intercept="-1.5"/></feComponentTransfer>
@@ -494,9 +496,9 @@ __BANNER__
   <div class="sheet-body">
     <div class="stage" id="p-stage"></div>
     <div id="copy-radius-control" hidden>
-      <label for="copy-radius">Corner radius</label>
-      <input id="copy-radius" type="range" min="0" max="4" step="0.25" value="2.5">
-      <output for="copy-radius" id="copy-radius-value">2.5 px</output>
+      <label for="copy-radius">Radius</label>
+      <input id="copy-radius" type="range" min="0" max="4" step="0.25" value="0">
+      <output for="copy-radius" id="copy-radius-value">0 px</output>
     </div>
     <div class="actions">
       <button class="pill pill-blue" id="copy-svg" type="button"><span class="copy-swap"><span data-ico="editor:copy" class="i-copy"></span><span data-ico="shapes:check" class="i-check"></span></span>Copy SVG</button>
@@ -595,11 +597,17 @@ __FOOTER__
   const ui = (icon) => ({ b: icon.v.outline });
   // Artwork in the chosen style; interface chrome always uses outline.
   /*__COPY_ART__*/
-  let copyRadius = 2.5;
+  let copyRadius = 0;
   const editableCopy = (icon) => icon.c === "editor" && icon.n === "copy" && ["outline", "duotone"].includes(state.style);
   const body = (icon) => editableCopy(icon) ? copyArtwork(copyRadius, state.style === "duotone") : icon.v[state.style] || icon.v.outline || Object.values(icon.v)[0];
   // what the sheet copies: the loaded Pro drawing for a signed-in customer, else the site's own artwork
-  const copyBody = (icon) => proBody(icon) || body(icon);
+  const radiusSpread = () => copyRadius / 5;
+  function copyBody(icon) {
+    const art = proBody(icon) || body(icon);
+    if (!copyRadius) return art;
+    const id = "meya-radius-" + copyRadius * 4;
+    return `<defs><filter id="${id}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${radiusSpread()}"/><feComponentTransfer><feFuncA type="table" tableValues="0 .12 .46 .88 1"/></feComponentTransfer></filter></defs><g filter="url(#${id})">${art}</g>`;
+  }
   // Stroke and Stroke Duotone are Pro: their tabs preview the slider on the free outlined artwork (Outline and
   // Duotone); copying stays with Pro. The other locked stroke styles (Sharp, Animated) look different from that
   // artwork, so they show their own previews.
@@ -613,7 +621,7 @@ __FOOTER__
   const simBig = (b) => { const l = linesOf(b); return `<svg class="sim-big" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="sim-mask" maskUnits="userSpaceOnUse" x="-2" y="-2" width="28" height="28">${l.replace(/<path /g, '<path class="grow" ')}${l.replace(/<path /g, '<path class="shrink" ')}</mask></defs><g class="glyph">${tintOf(b)}</g><rect class="glyph" x="-2" y="-2" width="28" height="28" fill="currentColor" mask="url(#sim-mask)"/></svg>`; };
   // An animated icon keeps its reduced-motion rule in what is copied; on the page the Pause button governs motion.
   const REDUCE = /@media \(prefers-reduced-motion:reduce\)\{[^{}]*\{animation:none\}\}/g;
-  const weighted = (st, art) => st.id === "sharp" ? `<span class="sharp-preview">${art}</span>` : art;
+  const weighted = (st, art) => `<span class="raster-preview${st.id === "sharp" ? " sharp-preview" : ""}">${art}</span>`;
   const glyph = (icon) => {
     if (!available(icon, styleOf(state.style))) return '<span class="lk" aria-hidden="true"></span>';
     if (obscured(icon, styleOf(state.style))) return blurredCanvas;
@@ -899,7 +907,7 @@ __FOOTER__
   $("#sw").addEventListener("input", (e) => {
     state.sw = +e.target.value;
     root.style.setProperty("--sw", state.sw);
-    root.style.setProperty("--sharp-filter", state.sw === 1.3 ? "none" : "url(#sharp-weight)");
+    root.style.setProperty("--sharp-filter", state.sw === 1.3 ? "brightness(1)" : "url(#sharp-weight)");
     $("#sharp-alpha").setAttribute("intercept", -1.5 + (state.sw - 1.3) * 1.25);
     $("#sw-out").textContent = state.sw.toFixed(2);
     refreshSheet();
@@ -968,10 +976,9 @@ __FOOTER__
     document.body.classList.add("sheet-open");
   }
   function syncGalleryRadius() {
-    const icon = icons[copyIndex];
-    const supported = icon && editableCopy(icon);
-    $("#copy-radius-tools").hidden = !supported;
-    if (supported) $("#radius-glyph").innerHTML = glyph(icon);
+    $("#radius-spread").setAttribute("stdDeviation", radiusSpread() / 24);
+    if (copyRadius) root.style.setProperty("--art-radius", "url(#art-radius)");
+    else root.style.removeProperty("--art-radius");
   }
   function changeCopyRadius(e) {
     copyRadius = Number(e.target.value);
@@ -981,8 +988,8 @@ __FOOTER__
     }
     fill($("#gallery-radius"));
     syncGalleryRadius();
-    if (copyTile) copyTile.firstElementChild.outerHTML = glyph(icons[copyIndex]);
-    if (state.current && editableCopy(state.current)) refreshSheet();
+    if (copyTile && editableCopy(icons[copyIndex])) copyTile.firstElementChild.outerHTML = glyph(icons[copyIndex]);
+    if (state.current && sheet.classList.contains("open")) refreshSheet();
   }
   $("#copy-radius").addEventListener("input", changeCopyRadius);
   $("#gallery-radius").addEventListener("input", changeCopyRadius);
@@ -1007,7 +1014,7 @@ __FOOTER__
       : locked
       ? weighted(st, `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`)
       : glyph(icon).replace("<svg ", '<svg class="glyph" '));
-    $("#copy-radius-control").hidden = !editableCopy(icon);
+    $("#copy-radius-control").hidden = obscured(icon, st);
     paintBlur($("#p-stage .locked-art"), icon);
     for (const el of sheet.querySelectorAll(".actions, .code-tabs, #p-code")) el.hidden = locked;
     $("#p-lock").hidden = !locked || loading;
@@ -1082,9 +1089,9 @@ __FOOTER__
 
   countChips();
   const hash = location.hash.slice(1);
-  if (hash === "copy-radius-tools") {
-    setCat("editor", false);
-    history.replaceState(null, "", "#copy-radius-tools");
+  if (hash === "copy-radius-tools" || hash === "radius") {
+    setCat("all", false);
+    history.replaceState(null, "", "#" + hash);
     $("#copy-radius-tools").scrollIntoView({block:"center"});
   } else if (styles.some((st) => st.count && st.id === hash && st.id !== state.style)) $(`#styles [data-style="${hash}"]`).click();
   else setCat(categories.some((c) => c.id === hash) ? hash : "all", false);
