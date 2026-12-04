@@ -959,15 +959,23 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
   const editableCopy = (icon) => icon.c === "editor" && icon.n === "copy" && ["outline", "duotone"].includes(state.style);
   const body = (icon) => editableCopy(icon) ? copyArtwork(copyRadius, state.style === "duotone") : icon.v[state.style] || icon.v.outline || Object.values(icon.v)[0];
   // what the sheet copies: the loaded Pro drawing for a signed-in customer, else the site's own artwork
-  const applyRadius = art => radiusEdited ? roundArtwork(art, copyRadius) : art;
-  const drawing = (icon, art) => editableCopy(icon) ? art : applyRadius(art);
+  // Only drawings with adjustable housings opt in. Pointed symbols and
+  // fitted parts (like an envelope flap) keep their authored geometry.
+  const radiusIcons = new Set([
+    "editor/copy", "general/home", "maps-travel/compass", "shapes/rectangle", "shapes/square",
+    "layout/app-window", "layout/card", "layout/dialog", "layout/text-input"
+  ]);
+  const radiusStyles = new Set(["outline", "duotone", "stroke", "stroke-duotone", "animated"]);
+  const supportsRadius = icon => radiusStyles.has(state.style) && radiusIcons.has(icon.c + "/" + icon.n);
+  const applyRadius = (icon, art) => radiusEdited && supportsRadius(icon) ? roundArtwork(art, copyRadius) : art;
+  const drawing = (icon, art) => editableCopy(icon) ? art : applyRadius(icon, art);
   const copyBody = icon => drawing(icon, proBody(icon) || body(icon));
   // Stroke and Stroke Duotone are Pro: their tabs preview the slider on the free outlined artwork (Outline and
   // Duotone); copying stays with Pro. The other locked stroke styles (Sharp, Animated) look different from that
   // artwork, so they show their own previews.
   const SIM = { stroke: "outline", "stroke-duotone": "duotone" };
   const simulates = (st) => st.locked && st.id in SIM;
-  const simSrc = (icon) => applyRadius(icon.v[SIM[state.style]]);
+  const simSrc = (icon) => applyRadius(icon, icon.v[SIM[state.style]]);
   // a Duotone tint (its translucent fill) stays as drawn; only the lines grow or thin
   const TINT = /<path [^>]*fill-opacity="[^"]*"[^>]*\/>/g;
   const tintOf = (b) => (b.match(TINT) || []).join(""), linesOf = (b) => b.replace(TINT, "");
@@ -979,7 +987,7 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
   const glyph = (icon) => {
     if (!available(icon, styleOf(state.style))) return '<span class="lk" aria-hidden="true"></span>';
     if (obscured(icon, styleOf(state.style))) return blurredCanvas;
-    if (radiusEdited && proBody(icon)) return inner({ b: copyBody(icon).replace(REDUCE, "") });
+    if (radiusEdited && supportsRadius(icon) && proBody(icon)) return inner({ b: copyBody(icon).replace(REDUCE, "") });
     if (simulates(styleOf(state.style)) && icon.v[SIM[state.style]]) return sim(simSrc(icon));
     const b = body(icon);
     if (b[0] !== "@") return inner({ b: drawing(icon, b).replace(REDUCE, "") });
@@ -1338,11 +1346,11 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
   }
   function syncGalleryRadius() {
     const st = styleOf(state.style);
-    $("#copy-radius-tools").hidden = !!st.locked && !simulates(st) && !proOn();
+    $("#copy-radius-tools").hidden = !radiusStyles.has(st.id) || !!st.locked && !simulates(st) && !proOn();
   }
   function updateRadiusTile(t) {
     const icon = icons[t.dataset.i], st = styleOf(state.style);
-    if (!available(icon, st) || obscured(icon, st)) return;
+    if (!supportsRadius(icon) || !available(icon, st) || obscured(icon, st)) return;
     const key = state.style + "/" + (radiusEdited ? copyRadius : "original");
     if (t.dataset.radius !== key) {
       t.firstElementChild.outerHTML = glyph(icon);
@@ -1394,7 +1402,7 @@ button.acct-open { border: 0; background: none; font-family: inherit; white-spac
       : locked
       ? weighted(st, `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`)
       : glyph(icon).replace("<svg ", '<svg class="glyph" '));
-    $("#copy-radius-control").hidden = locked && (obscured(icon, st) || !simulates(st));
+    $("#copy-radius-control").hidden = !supportsRadius(icon) || locked && (obscured(icon, st) || !simulates(st));
     paintBlur($("#p-stage .locked-art"), icon);
     for (const el of sheet.querySelectorAll(".actions, .code-tabs, #p-code")) el.hidden = locked;
     $("#p-lock").hidden = !locked || loading;
