@@ -1,6 +1,7 @@
 // Builds the website (docs/index.html), README preview images and README counts from icons/<style>/.
 // Usage: node scripts/build.mjs [artifact-fragment-output-path]
 //        node scripts/build.mjs --admin   the owner's copy, see ADMIN below
+import { copyArtwork } from "./copy-icon.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -189,7 +190,8 @@ const fragment = fs
     .replace("__ACCOUNT_BUTTON__", ACCOUNT_BUTTON)
   .replace("__ACCOUNT__", ACCOUNT)
   .replace("__FOOTER__", FOOTER)
-  .replace("/*__DATA__*/", `window.MEYA=${JSON.stringify({ categories: siteCategories, styles: siteStyles, icons: showcaseIcons, samples: PUBLIC_PREVIEWS })};`)
+  .replace("/*__COPY_ART__*/", () => copyArtwork.toString())
+    .replace("/*__DATA__*/", `window.MEYA=${JSON.stringify({ categories: siteCategories, styles: siteStyles, icons: showcaseIcons, samples: PUBLIC_PREVIEWS })};`)
   .replace("/*__SEARCH__*/", SEARCH)
   .replaceAll("__SPONSOR_LOGO__", fs.readFileSync(rel("assets/logo.svg"), "utf8").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim())
   .replace("__CLICK_SOUND__", fs.readFileSync(rel("assets/click.wav")).toString("base64"))

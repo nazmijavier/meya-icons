@@ -309,6 +309,9 @@ svg.sim .thin { fill: none; stroke: var(--tile-bg); stroke-width: max(0px, calc(
 .meta dt { color: var(--slate); padding-top: 8px; }
 .meta dd { margin: 0; text-align: right; padding-top: 8px; }
 
+#copy-radius-control { display:flex; gap:12px; align-items:center; font-size:14px; }
+#copy-radius { flex:1; min-width:0; accent-color:var(--ink); }
+#copy-radius-value { min-width:5ch; text-align:right; font-variant-numeric:tabular-nums; }
 /* ---------- Toast ---------- */
 .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); display: flex; align-items: center; gap: 8px; height: 44px; max-width: calc(100vw - 32px); white-space: nowrap; padding: 0 18px 0 14px; border-radius: 9999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; translate: -50% 10px; opacity: 0; pointer-events: none; transition: translate 200ms var(--ease-out), opacity 200ms var(--ease-out); }
 .toast.show { translate: -50% 0; opacity: 1; }
@@ -482,6 +485,11 @@ __BANNER__
   </div>
   <div class="sheet-body">
     <div class="stage" id="p-stage"></div>
+    <div id="copy-radius-control" hidden>
+      <label for="copy-radius">Corner radius</label>
+      <input id="copy-radius" type="range" min="0" max="4" step="0.25" value="2.5">
+      <output for="copy-radius" id="copy-radius-value">2.5 px</output>
+    </div>
     <div class="actions">
       <button class="pill pill-blue" id="copy-svg" type="button"><span class="copy-swap"><span data-ico="editor:copy" class="i-copy"></span><span data-ico="shapes:check" class="i-check"></span></span>Copy SVG</button>
       <button class="pill pill-outline" id="copy-jsx" type="button"><span class="copy-swap"><span data-ico="editor:copy" class="i-copy"></span><span data-ico="shapes:check" class="i-check"></span></span>Copy JSX</button>
@@ -578,7 +586,10 @@ __FOOTER__
   const inner = (icon) => `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon.b}</svg>`;
   const ui = (icon) => ({ b: icon.v.outline });
   // Artwork in the chosen style; interface chrome always uses outline.
-  const body = (icon) => icon.v[state.style] || icon.v.outline || Object.values(icon.v)[0];
+  /*__COPY_ART__*/
+  let copyRadius = 2.5;
+  const editableCopy = (icon) => icon.c === "editor" && icon.n === "copy" && ["outline", "duotone"].includes(state.style);
+  const body = (icon) => editableCopy(icon) ? copyArtwork(copyRadius, state.style === "duotone") : icon.v[state.style] || icon.v.outline || Object.values(icon.v)[0];
   // what the sheet copies: the loaded Pro drawing for a signed-in customer, else the site's own artwork
   const copyBody = (icon) => proBody(icon) || body(icon);
   // Stroke and Stroke Duotone are Pro: their tabs preview the slider on the free outlined artwork (Outline and
@@ -945,6 +956,12 @@ __FOOTER__
     refreshSheet();
     document.body.classList.add("sheet-open");
   }
+  $("#copy-radius").addEventListener("input", e => {
+    copyRadius = Number(e.target.value);
+    $("#copy-radius-value").textContent = copyRadius + " px";
+    if (activeTile && editableCopy(state.current)) activeTile.firstElementChild.outerHTML = glyph(state.current);
+    refreshSheet();
+  });
   function closeSheet() {
     sheet.classList.remove("open"); sheet.setAttribute("aria-hidden", "true");
     document.body.classList.remove("sheet-open");
@@ -965,6 +982,7 @@ __FOOTER__
       : locked
       ? weighted(st, `<span class="lk-big${st.color ? " lk-c" : ""}" style="--lk-big:url(${previewUrl(st.id, "detail", icon)})" aria-hidden="true"></span>`)
       : glyph(icon).replace("<svg ", '<svg class="glyph" '));
+    $("#copy-radius-control").hidden = !editableCopy(icon);
     paintBlur($("#p-stage .locked-art"), icon);
     for (const el of sheet.querySelectorAll(".actions, .code-tabs, #p-code")) el.hidden = locked;
     $("#p-lock").hidden = !locked || loading;
