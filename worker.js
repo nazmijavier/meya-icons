@@ -12,7 +12,10 @@ import * as pluginMe from "./api/plugin/me.js";
 import * as pluginPro from "./api/plugin/pro.js";
 import * as pluginSession from "./api/plugin/session.js";
 
+import * as navigationKitEvent from "./api/navigation-kit-event.js";
+
 const ROUTES = {
+  "/api/navigation-kit-event": navigationKitEvent,
   "/api/geo": geo,
   "/api/pro": pro,
   "/api/auth/license": license,

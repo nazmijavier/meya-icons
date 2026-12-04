@@ -298,6 +298,15 @@ if (PUBLISH_SPONSOR_PAGE) {
   const styleCount = lineStyles.length + PRO_STYLES.length;
   const inline = (set, ref) =>
     `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${fs.readFileSync(rel("icons", set, ref + ".svg"), "utf8").replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim()}</svg>`;
+  const kitCheckout = new URL(CHECKOUT_URL);
+  kitCheckout.searchParams.set("utm_source", "navigation-kit");
+  const kit = fs.readFileSync(rel("site/navigation-kit.html"), "utf8")
+    .replace("__KIT_CHECKOUT__", kitCheckout.href)
+    .replace(/__KIT_ICON:([a-z-]+\/[a-z-]+)__/g, (_, ref) => {
+      if (!PUBLIC_PREVIEWS.includes(ref)) throw new Error("Kit icon needs a public preview: " + ref);
+      return `<span class="glyph" data-icon="${ref}" aria-hidden="true">${inline("outline", ref)}</span>`;
+    });
+  fs.writeFileSync(rel("docs/navigation-kit.html"), kit);
   const page = fs
     .readFileSync(rel("site/pricing.html"), "utf8")
     .replace("__BANNER__", BANNER)
@@ -405,7 +414,7 @@ if (fs.existsSync(readmePath)) {
 
 // ---------- Link previews (Open Graph + X), one shared image, each page's own title and description ----------
 fs.copyFileSync(rel("assets/og.jpg"), rel("docs/og.jpg"));
-const PAGE_PATH = { "index.html": "/", "pricing.html": "/pricing", "sponsor.html": "/sponsor", "pixel.html": "/pixel" };
+const PAGE_PATH = { "index.html": "/", "pricing.html": "/pricing", "sponsor.html": "/sponsor", "pixel.html": "/pixel", "navigation-kit.html": "/navigation-kit" };
 for (const [file, urlPath] of Object.entries(PAGE_PATH)) {
   const p = rel("docs/" + file);
   if (!fs.existsSync(p)) continue;
