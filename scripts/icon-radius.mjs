@@ -2,10 +2,63 @@
 // Curves, including circular features, stay as authored. Short edges cap both
 // adjacent tangents at half their length so tiny details never fold over.
 export function roundArtwork(svg, radius) {
-  if (!svg || !radius) return svg;
+  if (!svg) return svg;
   const arity = { M:2, L:2, H:1, V:1, C:6, S:4, Q:4, T:2, A:7 };
   const fmt = n => +n.toFixed(4);
   const point = p => p.map(fmt).join(' ');
+  // Recover the intersection of two straight sides joined by an authored
+  // tangent fillet. Closed contours may start halfway through the fillet.
+  function recoverCorners(start, edges, closed) {
+    const removed = new Set(), replacements = new Map();
+    const size = edges.length;
+    const at = i => closed ? edges[(i+size)%size] : edges[i];
+    const cross = (x,y,u,v) => x*v-y*u;
+    for (let i=0; i<size; i++) {
+      const line = edges[i];
+      if (line.k !== 'L') continue;
+      const run = [];
+      let j=i+1, next=at(j);
+      while (j<i+size && next && (next.k==='C' || next.k==='Q')) {
+        run.push(next);
+        next=at(++j);
+      }
+      if (!run.length || !next || next.k!=='L' || next===line) continue;
+      const p=line.end, q=run.at(-1).end, prev=at(i-1)?.end || start;
+      const ux=p[0]-prev[0], uy=p[1]-prev[1], vx=next.end[0]-q[0], vy=next.end[1]-q[1];
+      const den=cross(ux,uy,vx,vy);
+      if (Math.abs(den)<1e-6*Math.hypot(ux,uy)*Math.hypot(vx,vy) || !den) continue;
+      const dx=q[0]-p[0], dy=q[1]-p[1];
+      const t=cross(dx,dy,vx,vy)/den, u=cross(ux,uy,dx,dy)/den;
+      if (t<=0 || u<=0) continue;
+      const a=t*Math.hypot(ux,uy), b=u*Math.hypot(vx,vy);
+      // Near-parallel tangents on a semicircle intersect far outside the
+      // artwork. Keep those caps and large sweeping curves intact.
+      if (Math.max(a,b)>6 || ux*vx+uy*vy < -0.75*Math.hypot(ux,uy)*Math.hypot(vx,vy)) continue;
+      if (Math.abs(a-b)>0.06*Math.max(a,b)+0.015) continue;
+      // Tangents must point along both sides. This excludes waves, caps,
+      // decorative notches and most organic outlines.
+      const aligns=(x,y,v,w) => x*v+y*w>0 && Math.abs(cross(x,y,v,w))<=0.035*Math.hypot(x,y)*Math.hypot(v,w);
+      const first=run[0].a, last=run.at(-1).a, k=last.length-4;
+      if (!aligns(first[0]-p[0],first[1]-p[1],ux,uy) ||
+          !aligns(q[0]-last[k],q[1]-last[k+1],vx,vy)) continue;
+      // Require a monotone turn throughout the curve, including intermediate
+      // control points, so an S-shaped curve cannot become a corner.
+      let px=p[0], py=p[1], tx=ux, ty=uy, monotone=true;
+      for (const segment of run) for (let n=0; n<segment.a.length; n+=2) {
+        const x=segment.a[n], y=segment.a[n+1], ex=x-px, ey=y-py;
+        if (ex || ey) {
+          if (cross(tx,ty,ex,ey)*Math.sign(den)<-0.002*Math.hypot(tx,ty)*Math.hypot(ex,ey)) monotone=false;
+          tx=ex; ty=ey;
+        }
+        px=x; py=y;
+      }
+      if (!monotone) continue;
+      replacements.set(line,[p[0]+t*ux,p[1]+t*uy]);
+      for (const curve of run) removed.add(curve);
+    }
+    for (const [line,corner] of replacements) line.end=line.a=corner;
+    return removed.size ? edges.filter(edge=>!removed.has(edge)) : edges;
+  }
   function pathData(d) {
     const tokens = d.match(/[a-z]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi) || [];
     const parts = [];
@@ -50,10 +103,16 @@ export function roundArtwork(svg, radius) {
     const result = parts.map(({start, edges, closed}) => {
       if (!edges.length) return 'M'+point(start)+(closed?'Z':'');
       const last = edges.at(-1).end;
-      if (closed && (last[0] !== start[0] || last[1] !== start[1])) edges.push({k:'L',a:start,end:start});
+      if (closed && Math.hypot(last[0]-start[0],last[1]-start[1]) > 1e-5) edges.push({k:'L',a:start,end:start});
+      const recovered = recoverCorners(start,edges,closed);
+      if (recovered !== edges) {
+        changed = true;
+        edges = recovered;
+        if (closed) start = edges.at(-1).end;
+      }
       const corners = edges.map((edge,i) => {
         const next = edges[i+1] || (closed && edges[0]);
-        if (edge.k !== 'L' || next?.k !== 'L') return null;
+        if (!radius || edge.k !== 'L' || next?.k !== 'L') return null;
         const prev = i ? edges[i-1].end : start, p = edge.end, q = next.end;
         const dx=p[0]-prev[0], dy=p[1]-prev[1], ex=q[0]-p[0], ey=q[1]-p[1];
         const l=Math.hypot(dx,dy), m=Math.hypot(ex,ey), cross=dx*ey-dy*ex;
