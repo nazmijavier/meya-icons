@@ -15,7 +15,8 @@ const shipped = STYLES.filter((st) => fs.existsSync(rel("icons", st.id)) && !st.
 // ---------- Read ----------
 // Names repeat across categories (camera, star, lock…). The first category in the
 // canonical order keeps the plain name; the others are prefixed with their category.
-const seen = new Map();
+const seen = new Set();
+const exported = new Set();
 const icons = [];
 for (const [cat] of CATEGORIES) {
   if (HIDDEN.includes(cat)) continue; // held back for now (see categories.mjs)
@@ -23,8 +24,11 @@ for (const [cat] of CATEGORIES) {
   if (!fs.existsSync(dir)) continue;
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".svg")).sort()) {
     const name = file.slice(0, -4);
-    const slug = seen.has(name) ? `${cat}-${name}` : name;
-    seen.set(name, true);
+    let slug = seen.has(name) ? `${cat}-${name}` : name;
+    // A literal name can also match an earlier category-prefixed export.
+    while (exported.has(pascal(slug))) slug = `${cat}-${slug}`;
+    exported.add(pascal(slug));
+    seen.add(name);
     icons.push({ cat, name, slug, component: pascal(slug) });
   }
 }
