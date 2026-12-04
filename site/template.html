@@ -131,6 +131,7 @@ body.color-open .toolbar { z-index: 50; }
 .seg.scroll button { flex: none; }
 .filters-end { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
 /* Pause or play the Animated tab: the button shows the icon of what it does next. */
+#reset-view:disabled { opacity:.45; cursor:default; }
 .color-btn.motion-btn { width: 36px; padding: 0; justify-content: center; }
 .motion-btn svg { width: 18px; height: 18px; }
 .motion .motion-btn .i-play, :root:not(.motion) .motion-btn .i-pause { display: none; }
@@ -437,6 +438,7 @@ __BANNER__
     <div class="filters">
       <div class="seg" id="styles" role="group" aria-label="Icon style"></div>
       <div class="filters-end">
+        <button type="button" class="color-btn" id="reset-view" aria-label="Reset stroke, size and radius" disabled>Reset</button>
         <button class="color-btn motion-btn" id="motion-btn" type="button" aria-label="Pause animations" data-tip="Pause animations" hidden>
           <span class="i-pause" data-ico="media-devices:pause"></span><span class="i-play" data-ico="media-devices:play"></span>
         </button>
@@ -906,20 +908,25 @@ __FOOTER__
   }
   const fill = (el) => el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min)) * 100 + "%");
   document.querySelectorAll(".range").forEach((el) => { fill(el); el.addEventListener("input", () => fill(el)); });
-  $("#sw").addEventListener("input", (e) => {
-    state.sw = +e.target.value;
+  function syncPreviewSliders() {
     root.style.setProperty("--sw", state.sw);
-    root.style.setProperty("--sharp-filter", state.sw === 1.3 ? "brightness(1)" : "url(#sharp-weight)");
+    root.style.setProperty("--sharp-filter", state.sw === 1.3 ? "none" : "url(#sharp-weight)");
     $("#sharp-alpha").setAttribute("intercept", -1.5 + (state.sw - 1.3) * 1.25);
-    $("#sw-out").textContent = state.sw.toFixed(2);
-    refreshSheet();
-  });
-  $("#size").addEventListener("input", (e) => {
-    state.size = +e.target.value;
+    syncStroke(styleOf(state.style));
     root.style.setProperty("--size", state.size + "px");
+    $("#size").value = state.size;
     $("#size-out").textContent = state.size;
-    refreshSheet();
-  });
+    fill($("#size"));
+    for (const id of ["copy-radius", "gallery-radius"]) {
+      $("#" + id).value = copyRadius;
+      $("#" + id + "-value").textContent = copyRadius + " px";
+    }
+    fill($("#gallery-radius"));
+    $("#reset-view").disabled = !radiusEdited && state.sw === +$("#sw").defaultValue && state.size === +$("#size").defaultValue;
+    if (state.current && sheet.classList.contains("open")) refreshSheet();
+  }
+  $("#sw").addEventListener("input", e => { state.sw = +e.target.value; syncPreviewSliders(); });
+  $("#size").addEventListener("input", e => { state.size = +e.target.value; syncPreviewSliders(); });
 
   // The toolbar is sticky and its height changes with the layout, so the rail follows it.
   const toolbarEl = $(".toolbar");
@@ -1001,15 +1008,17 @@ __FOOTER__
   function changeCopyRadius(e) {
     radiusEdited = true;
     copyRadius = Number(e.target.value);
-    for (const id of ["copy-radius", "gallery-radius"]) {
-      $("#" + id).value = copyRadius;
-      $("#" + id + "-value").textContent = copyRadius + " px";
-    }
-    fill($("#gallery-radius"));
-    syncGalleryRadius();
+    syncPreviewSliders();
     updateNearbyRadius();
-    if (state.current && sheet.classList.contains("open")) refreshSheet();
   }
+  $("#reset-view").addEventListener("click", () => {
+    state.sw = +$("#sw").defaultValue;
+    state.size = +$("#size").defaultValue;
+    copyRadius = +$("#gallery-radius").defaultValue;
+    radiusEdited = false;
+    syncPreviewSliders();
+    updateNearbyRadius();
+  });
   $("#copy-radius").addEventListener("input", changeCopyRadius);
   $("#gallery-radius").addEventListener("input", changeCopyRadius);
   syncGalleryRadius();
